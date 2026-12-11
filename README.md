@@ -10,6 +10,8 @@ Aplicație Android (Kotlin, Jetpack Compose) care urmărește trenul în care e�
 Merge și fără semnal: orarul, harta traseului și locurile de pe traseu rămân pe telefon.
 
 Proiect personal, necomercial, publicat sub licența MIT (vezi `LICENSE`).
+Excepție: `app/src/main/assets/stations.json` conține coordonate din OpenStreetMap,
+© OpenStreetMap contributors, sub licența [ODbL 1.0](https://www.openstreetmap.org/copyright).
 
 ## Funcții
 - **Urmărire**: tren după număr (mersul oficial CFR și ceilalți operatori din România) sau tren internațional

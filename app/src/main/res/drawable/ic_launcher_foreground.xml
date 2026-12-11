@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simple train front with a radar arc, drawn inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- radar arcs -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M36,30 A26,26 0 0,1 72,30" />
+    <path
+        android:strokeColor="#B3FFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M42,35 A17,17 0 0,1 66,35" />
+    <!-- train body -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M42,40 h24 a6,6 0 0,1 6,6 v22 a6,6 0 0,1 -6,6 h-24 a6,6 0 0,1 -6,-6 v-22 a6,6 0 0,1 6,-6 z" />
+    <!-- windshield -->
+    <path
+        android:fillColor="#FF1B5E9E"
+        android:pathData="M42,45 h24 v10 h-24 z" />
+    <!-- lights -->
+    <path
+        android:fillColor="#FF1B5E9E"
+        android:pathData="M45,63 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 M63,63 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+    <!-- rails -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M44,74 L38,82 M64,74 L70,82" />
+</vector>
