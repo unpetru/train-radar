@@ -1,0 +1,20 @@
+# Local machine settings (SDK path)
+local.properties
+
+# Build output and caches
+build/
+.gradle/
+.kotlin/
+.idea/
+*.iml
+captures/
+
+# Built apps
+dist/
+*.apk
+*.aab
+
+# Release signing
+*.jks
+*.keystore
+keystore.properties
