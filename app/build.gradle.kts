@@ -1,4 +1,4 @@
-﻿plugins {
+plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
@@ -13,8 +13,8 @@ android {
         applicationId = "ro.trainradar"
         minSdk = 31
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.3.1-faza3"
+        versionCode = 5
+        versionName = "0.4"
 
         // Contact sent to Transitous with every request (their usage policy). Set it in gradle.properties.
         val contact = (project.findProperty("transitous.contact") as String?).orEmpty()

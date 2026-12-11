@@ -24,6 +24,12 @@ Excepție: `app/src/main/assets/stations.json` conține coordonate din OpenStree
 - **Istoric**: călătoriile tale și întârzierea medie pe fiecare tren.
 - **Ce se vede pe geam**: cetăți, castele, mănăstiri, vârfuri și lacuri de lângă linie, pe stânga sau pe dreapta.
 - **Trimite**: ora sosirii, ca mesaj pentru cine te așteaptă.
+- **Anunță un contact**: alegi un contact din agendă; la plecarea din penultima stație aplicația îi trimite
+  timpul rămas și ora sosirii. Prin SMS trimite singură; prin WhatsApp pregătește mesajul și tu apeși Trimite
+  (WhatsApp nu permite aplicațiilor să trimită singure).
+- **Călătorie cu mașina**: cauți adresa destinației, vezi ruta și ora sosirii, iar contactul primește mesajul
+  cu câte minute înainte de sosire alegi tu în setări.
+- **Limbă și aspect**: română sau engleză (implicit ca telefonul), temă luminoasă sau întunecată, inclusiv harta.
 
 ## Surse de date
 - **Mersul oficial al trenurilor**: [data.gov.ro](https://data.gov.ro) (XML, toți operatorii din România),
@@ -33,8 +39,10 @@ Excepție: `app/src/main/assets/stations.json` conține coordonate din OpenStree
 - **Coordonatele gărilor**: `app/src/main/assets/stations.json`, generat cu `tools/build_stations.py`
   din OpenStreetMap (`uic_ref` = "53" + codul CFR al stației). © OpenStreetMap contributors, ODbL.
 - **Locuri de pe traseu**: OpenStreetMap, prin Overpass API.
-- **Hărți**: OpenFreeMap (stil liberty) și OpenRailwayMap; traseul se salvează offline.
+- **Hărți**: OpenFreeMap (stilurile liberty și dark) și OpenRailwayMap; traseul se salvează offline.
 - **Vreme**: [Open-Meteo](https://open-meteo.com).
+- **Mașină**: adrese din OpenStreetMap prin [Photon](https://photon.komoot.io), rute prin serverul demo
+  [OSRM](https://project-osrm.org) (fără trafic în timp real; ora se corectează pe drum după poziția GPS).
 
 Întârzierile Infofer nu sunt folosite: site-ul e protejat anti-robot.
 

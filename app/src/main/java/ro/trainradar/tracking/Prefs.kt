@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.time.LocalDate
 
-/** User settings for alerts and battery use. */
+/** User settings for alerts, battery use, look and the contact who gets my arrival time. */
 data class AppSettings(
     /** Wake-up alarm this many minutes before arrival at my stop; 0 = off. */
     val alarmMinutes: Int = 10,
@@ -13,8 +13,24 @@ data class AppSettings(
     val delayAlertMin: Int = 10,
     /** Slower GPS on long stretches far from stations. */
     val batterySaver: Boolean = true,
+    /** "system", "light" or "dark". */
+    val theme: String = "system",
+    /** Contact told about my arrival (picked from the phone's contacts). */
+    val contactName: String? = null,
+    val contactPhone: String? = null,
+    /** "whatsapp" (one tap on a notification) or "sms" (sent by itself). */
+    val sendVia: String = SEND_WHATSAPP,
+    /** Train: message the contact when the train leaves the stop before mine. */
+    val trainAutoSend: Boolean = false,
+    /** Car: message the contact this many minutes before arrival. */
+    val carNotifyMin: Int = 15,
 ) {
+    val hasContact: Boolean get() = !contactPhone.isNullOrBlank()
+
     companion object {
+        const val SEND_WHATSAPP = "whatsapp"
+        const val SEND_SMS = "sms"
+
         private val _flow = MutableStateFlow<AppSettings?>(null)
 
         fun flow(context: Context): StateFlow<AppSettings?> {
@@ -30,6 +46,12 @@ data class AppSettings(
                 alarmMinutes = p.getInt("alarmMinutes", 10),
                 delayAlertMin = p.getInt("delayAlertMin", 10),
                 batterySaver = p.getBoolean("batterySaver", true),
+                theme = p.getString("theme", "system") ?: "system",
+                contactName = p.getString("contactName", null),
+                contactPhone = p.getString("contactPhone", null),
+                sendVia = p.getString("sendVia", SEND_WHATSAPP) ?: SEND_WHATSAPP,
+                trainAutoSend = p.getBoolean("trainAutoSend", false),
+                carNotifyMin = p.getInt("carNotifyMin", 15),
             )
         }
 
@@ -38,6 +60,12 @@ data class AppSettings(
                 .putInt("alarmMinutes", s.alarmMinutes)
                 .putInt("delayAlertMin", s.delayAlertMin)
                 .putBoolean("batterySaver", s.batterySaver)
+                .putString("theme", s.theme)
+                .putString("contactName", s.contactName)
+                .putString("contactPhone", s.contactPhone)
+                .putString("sendVia", s.sendVia)
+                .putBoolean("trainAutoSend", s.trainAutoSend)
+                .putInt("carNotifyMin", s.carNotifyMin)
                 .apply()
             _flow.value = s
         }
@@ -64,9 +92,18 @@ data class Session(
         }
 
         fun save(c: Context, s: Session) {
-            prefs(c).edit().putString("number", s.number).putString("date", s.date.toString()).putInt("dest", s.dest)
+            val old = load(c)
+            val e = prefs(c).edit()
+            // A different trip: the contact has not been told about this one yet.
+            if (old == null || old.number != s.number || old.date != s.date || old.dest != s.dest) e.remove("sent")
+            e.putString("number", s.number).putString("date", s.date.toString()).putInt("dest", s.dest)
                 .putString("conn", s.connNumber).putString("trip", s.tripId).apply()
         }
+
+        /** The contact was already messaged for this trip (kept if the service restarts). */
+        fun contactSent(c: Context) = prefs(c).getBoolean("sent", false)
+
+        fun markContactSent(c: Context) = prefs(c).edit().putBoolean("sent", true).apply()
 
         /** Loads the session's train: from Transitous' cache for international ones, else the official timetable. */
         suspend fun loadTrain(c: Context, s: Session): ro.trainradar.model.TrainTimetable? =

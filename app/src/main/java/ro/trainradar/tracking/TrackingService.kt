@@ -63,7 +63,7 @@ class TrackingService : Service() {
         val first = if (t != null) Notifications.buildTrip(this, t)
         else android.app.Notification.Builder(this, Notifications.CH_TRIP)
             .setSmallIcon(ro.trainradar.R.drawable.ic_stat_train)
-            .setContentTitle("Pornesc urmărirea…")
+            .setContentTitle(ro.trainradar.L.s(ro.trainradar.R.string.notif_starting))
             .build()
         try {
             startForeground(Notifications.ID_TRIP, first, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
@@ -146,8 +146,16 @@ class TrackingService : Service() {
             getSystemService(NotificationManager::class.java).notify(Notifications.ID_TRIP, Notifications.buildTrip(this, t))
         }
 
-        for (e in AlertLogic.evaluate(t.trip, now, AppSettings.get(this), memory, t.connectionMarginSec)) {
+        val pen = AlertLogic.penultimateStop(t.train, t.destIndex)?.let { it to t.train.points[it].kmM }
+        val settings = AppSettings.get(this)
+        if (!memory.contactSent && Session.contactSent(this)) memory.contactSent = true
+        for (e in AlertLogic.evaluate(t.trip, now, settings, memory, t.connectionMarginSec, pen, t.train.points[t.destIndex].kmM)) {
             when (e) {
+                is AlertEvent.TellContact -> {
+                    Session.markContactSent(this)
+                    val text = ContactMessenger.trainText(t, t.train.points[e.fromIndex].name, now / 1000)
+                    ContactMessenger.send(this, settings, text)
+                }
                 is AlertEvent.WakeUp -> Notifications.showWakeUp(this, t, e)
                 is AlertEvent.DelayUp -> Notifications.showDelay(this, t, e)
                 is AlertEvent.ConnectionRisk -> Notifications.showConnection(this, t, e)

@@ -13,12 +13,24 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Lets the user exempt the app from battery optimisation (Samsung kills background apps). -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Only used if the user picks "SMS (automatic)" for telling a contact the arrival time. -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+
+    <queries>
+        <!-- To open WhatsApp (or the browser) with the arrival message. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
 
     <application
         android:name=".TrainRadarApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
         android:supportsRtl="false"
         android:theme="@style/Theme.TrainRadar">
 
@@ -35,6 +47,11 @@
 
         <service
             android:name=".tracking.TrackingService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+
+        <service
+            android:name=".car.CarService"
             android:exported="false"
             android:foregroundServiceType="location" />
 

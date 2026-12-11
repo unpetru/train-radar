@@ -9,6 +9,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.widget.RemoteViews
 import ro.trainradar.Format
+import ro.trainradar.L
 import ro.trainradar.MainActivity
 import ro.trainradar.R
 import ro.trainradar.engine.Phase
@@ -42,9 +43,9 @@ class TrainWidget : AppWidgetProvider() {
 
             if (t == null) {
                 v.setTextViewText(R.id.w_title, "Train Radar")
-                v.setTextViewText(R.id.w_next, "Niciun tren urmărit")
+                v.setTextViewText(R.id.w_next, L.s(R.string.widget_none))
                 v.setTextViewText(R.id.w_delay, "")
-                v.setTextViewText(R.id.w_arrival, "Atinge ca să alegi trenul")
+                v.setTextViewText(R.id.w_arrival, L.s(R.string.widget_tap))
                 return v
             }
             val trip = t.trip
@@ -54,8 +55,8 @@ class TrainWidget : AppWidgetProvider() {
             v.setTextViewText(
                 R.id.w_next,
                 when {
-                    trip.phase == Phase.ARRIVED -> "Ai ajuns"
-                    next != null -> "Urmează ${next.name} · ${Format.km(trip.nextStopDistM)} · ${Format.time(trip.nextStopEstEpoch)}"
+                    trip.phase == Phase.ARRIVED -> L.s(R.string.status_arrived)
+                    next != null -> L.s(R.string.widget_next, next.name, Format.km(trip.nextStopDistM), Format.time(trip.nextStopEstEpoch))
                     else -> "—"
                 },
             )
@@ -73,7 +74,7 @@ class TrainWidget : AppWidgetProvider() {
             val temp = t.weatherDest?.let { " · ${Format.temp(it.tempC)}" } ?: ""
             v.setTextViewText(
                 R.id.w_arrival,
-                "Sosire ${Format.time(trip.destEstEpoch)} (oficial ${Format.time(trip.destSchedEpoch)})$temp",
+                L.s(R.string.widget_arrival, Format.time(trip.destEstEpoch), Format.time(trip.destSchedEpoch), temp),
             )
             return v
         }

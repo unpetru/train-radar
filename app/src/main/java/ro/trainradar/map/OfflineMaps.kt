@@ -14,6 +14,9 @@ import kotlin.math.max
 import kotlin.math.min
 
 const val MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty"
+const val MAP_STYLE_DARK_URL = "https://tiles.openfreemap.org/styles/dark"
+
+fun mapStyleUrl(dark: Boolean) = if (dark) MAP_STYLE_DARK_URL else MAP_STYLE_URL
 
 /**
  * Saves the map along the route on the phone so it still draws in tunnels and dead zones:
@@ -24,26 +27,44 @@ object OfflineMaps {
     data class Progress(val doneRegions: Int, val totalRegions: Int, val failed: Boolean = false)
 
     fun downloadRoute(context: Context, train: TrainTimetable, onProgress: (Progress) -> Unit) {
-        val key = "${train.number}-${train.validFrom}"
         val pts = train.points.filter { it.hasCoords }
         if (pts.size < 2) return
+        download(context, "${train.number}-${train.validFrom}", pts.map { Triple(it.lat!!, it.lon!!, it.kmM.toDouble()) }, onProgress)
+    }
+
+    /** Same for a car route ([line]: lat, lon points along the road). */
+    fun downloadLine(context: Context, key: String, line: List<Pair<Double, Double>>, onProgress: (Progress) -> Unit) {
+        if (line.size < 2) return
+        var acc = 0.0
+        val pts = line.mapIndexed { i, p ->
+            if (i > 0) acc += ro.trainradar.data.TransitousParse.haversine(line[i - 1], p)
+            Triple(p.first, p.second, acc)
+        }
+        download(context, key, pts, onProgress)
+    }
+
+    /** [pts]: lat, lon, metres from the start. */
+    private fun download(context: Context, routeKey: String, pts: List<Triple<Double, Double, Double>>, onProgress: (Progress) -> Unit) {
+        // v2: both the light and the dark map style (tiles are shared, only the style files differ).
+        val key = "v2-$routeKey"
         val manager = OfflineManager.getInstance(context)
         val density = context.resources.displayMetrics.density
 
-        val boxes = ArrayList<Pair<LatLngBounds, IntRange>>()
-        boxes += bounds(pts.map { it.lat!! to it.lon!! }, 0.15) to (5..10)
+        val shapes = ArrayList<Pair<LatLngBounds, IntRange>>()
+        shapes += bounds(pts.map { it.first to it.second }, 0.15) to (5..10)
         // corridor chunks of ~25 km
         var chunk = ArrayList<Pair<Double, Double>>()
-        var chunkStartKm = pts.first().kmM
+        var chunkStart = pts.first().third
         for (p in pts) {
-            chunk += p.lat!! to p.lon!!
-            if (p.kmM - chunkStartKm > 25_000) {
-                boxes += bounds(chunk, 0.04) to (11..13)
-                chunk = arrayListOf(p.lat to p.lon)
-                chunkStartKm = p.kmM
+            chunk += p.first to p.second
+            if (p.third - chunkStart > 25_000) {
+                shapes += bounds(chunk, 0.04) to (11..13)
+                chunk = arrayListOf(p.first to p.second)
+                chunkStart = p.third
             }
         }
-        if (chunk.size > 1) boxes += bounds(chunk, 0.04) to (11..13)
+        if (chunk.size > 1) shapes += bounds(chunk, 0.04) to (11..13)
+        val boxes = listOf(MAP_STYLE_URL, MAP_STYLE_DARK_URL).flatMap { style -> shapes.map { Triple(style, it.first, it.second) } }
 
         manager.listOfflineRegions(object : OfflineManager.ListOfflineRegionsCallback {
             override fun onList(offlineRegions: Array<OfflineRegion>?) {
@@ -56,9 +77,9 @@ object OfflineMaps {
                 }
                 existing.forEach { it.delete(noopDelete) }
                 var done = 0
-                boxes.forEachIndexed { i, (b, zooms) ->
+                boxes.forEachIndexed { i, (style, b, zooms) ->
                     val def = OfflineTilePyramidRegionDefinition(
-                        MAP_STYLE_URL, b, zooms.first.toDouble(), zooms.last.toDouble(), density,
+                        style, b, zooms.first.toDouble(), zooms.last.toDouble(), density,
                     )
                     val meta = JSONObject().put("route", key).put("chunk", i).toString().toByteArray()
                     manager.createOfflineRegion(def, meta, object : OfflineManager.CreateOfflineRegionCallback {

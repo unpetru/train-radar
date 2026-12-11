@@ -12,6 +12,7 @@ import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.os.Build
 import ro.trainradar.Format
+import ro.trainradar.L
 import ro.trainradar.MainActivity
 import ro.trainradar.R
 import ro.trainradar.engine.Phase
@@ -26,20 +27,22 @@ object Notifications {
     const val ID_ALARM = 2
     const val ID_DELAY = 3
     const val ID_CONN = 4
+    const val ID_CONTACT = 5
+    const val ID_CAR = 6
 
     private const val BLUE = 0xFF1B5E9E.toInt()
 
     fun createChannels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CH_TRIP, "Călătoria curentă", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Stația următoare, întârzierea și sosirea, actualizate continuu"
+            NotificationChannel(CH_TRIP, L.s(R.string.ch_trip), NotificationManager.IMPORTANCE_LOW).apply {
+                description = L.s(R.string.ch_trip_desc)
                 setShowBadge(false)
             }
         )
         nm.createNotificationChannel(
-            NotificationChannel(CH_ALARM, "Alarmă de coborâre", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Te trezește înainte de stația unde cobori"
+            NotificationChannel(CH_ALARM, L.s(R.string.ch_alarm), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = L.s(R.string.ch_alarm_desc)
                 setSound(
                     RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
                     AudioAttributes.Builder()
@@ -52,8 +55,8 @@ object Notifications {
             }
         )
         nm.createNotificationChannel(
-            NotificationChannel(CH_ALERTS, "Alerte de întârziere", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Când întârzierea trenului crește"
+            NotificationChannel(CH_ALERTS, L.s(R.string.ch_alerts), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = L.s(R.string.ch_alerts_desc)
             }
         )
     }
@@ -80,26 +83,26 @@ object Notifications {
         val late = (trip.delaySec ?: 0) >= 120
         val next = trip.nextStopIndex?.let { t.train.points[it] }
         val title = when {
-            trip.phase == Phase.ARRIVED -> "Ai ajuns: ${dest.name}"
+            trip.phase == Phase.ARRIVED -> L.s(R.string.notif_arrived, dest.name)
             next != null -> "${next.name} · ${Format.km(trip.nextStopDistM)} · ${Format.time(trip.nextStopEstEpoch)}"
             else -> "${t.train.title} → ${dest.name}"
         }
-        val etaText = if (late) "${Format.time(trip.destEstEpoch)} (oficial ${Format.time(trip.destSchedEpoch)})"
+        val etaText = if (late) L.s(R.string.notif_eta_official, Format.time(trip.destEstEpoch), Format.time(trip.destSchedEpoch))
         else Format.time(trip.destEstEpoch)
         val text = "${t.train.title} · $delay · ${dest.name} $etaText"
         val left = max(0L, trip.destEstEpoch - nowMs / 1000)
         val big = buildString {
-            append("Sosire ${dest.name}: $etaText\n")
-            append("Mai ai ${Format.km(trip.destDistM)} · ${Format.duration(left)}")
+            append(L.s(R.string.notif_arrival, dest.name, etaText)).append('\n')
+            append(L.s(R.string.remaining, Format.km(trip.destDistM), Format.duration(left)))
             trip.speedKmh?.let { append(" · $it km/h") }
-            t.weatherDest?.let { w -> append("\nLa destinație acum: ${Format.temp(w.tempC)}") }
+            t.weatherDest?.let { w -> append('\n').append(L.s(R.string.notif_dest_weather, Format.temp(w.tempC))) }
             t.official?.takeIf { it.realTime }?.nextDelaySec?.let { d ->
-                append("\nÎntârziere anunțată oficial: ${Format.delay(d.toInt())}")
+                append('\n').append(L.s(R.string.notif_official_delay, Format.delay(d.toInt())))
             }
             t.connection?.let { c ->
                 val margin = t.connectionMarginSec ?: 0
-                append("\nLegătura ${c.title} pleacă ${Format.time(c.depEpoch)}: ")
-                append(if (margin >= 0) "rezervă ${margin / 60} min" else "pierdută cu ${-margin / 60} min")
+                append('\n').append(L.s(R.string.notif_conn, c.title, Format.time(c.depEpoch)))
+                append(if (margin >= 0) L.s(R.string.notif_conn_spare, (margin / 60).toInt()) else L.s(R.string.notif_conn_lost, (-margin / 60).toInt()))
             }
         }
         return Summary(title, text, Format.time(trip.destEstEpoch), big)
@@ -120,7 +123,7 @@ object Notifications {
             .setContentIntent(openApp(ctx))
             .addAction(
                 Notification.Action.Builder(
-                    Icon.createWithResource(ctx, R.drawable.ic_stat_train), "Trimite sosirea",
+                    Icon.createWithResource(ctx, R.drawable.ic_stat_train), L.s(R.string.share_arrival),
                     PendingIntent.getActivity(
                         ctx, 3, Share.chooser(ctx, t),
                         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
@@ -129,7 +132,7 @@ object Notifications {
             )
             .addAction(
                 Notification.Action.Builder(
-                    Icon.createWithResource(ctx, R.drawable.ic_stat_train), "Oprește",
+                    Icon.createWithResource(ctx, R.drawable.ic_stat_train), L.s(R.string.stop),
                     serviceAction(ctx, TrackingService.ACTION_STOP, 1),
                 ).build()
             )
@@ -165,8 +168,8 @@ object Notifications {
         val dest = t.train.points[t.destIndex]
         val n = Notification.Builder(ctx, CH_ALARM)
             .setSmallIcon(R.drawable.ic_stat_train)
-            .setContentTitle("Pregătește-te să cobori: ${dest.name}")
-            .setContentText("În ~${e.minutesLeft} min · ${Format.km(e.distM)} · sosire ${Format.time(t.trip.destEstEpoch)}")
+            .setContentTitle(L.s(R.string.notif_wake_title, dest.name))
+            .setContentText(L.s(R.string.notif_wake_text, e.minutesLeft, Format.km(e.distM), Format.time(t.trip.destEstEpoch)))
             .setCategory(Notification.CATEGORY_ALARM)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setColor(BLUE)
@@ -174,7 +177,7 @@ object Notifications {
             .setContentIntent(openApp(ctx))
             .addAction(
                 Notification.Action.Builder(
-                    Icon.createWithResource(ctx, R.drawable.ic_stat_train), "Am înțeles",
+                    Icon.createWithResource(ctx, R.drawable.ic_stat_train), L.s(R.string.got_it),
                     serviceAction(ctx, TrackingService.ACTION_DISMISS_ALARM, 2),
                 ).build()
             )
@@ -188,8 +191,8 @@ object Notifications {
         val dest = t.train.points[t.destIndex]
         val n = Notification.Builder(ctx, CH_ALERTS)
             .setSmallIcon(R.drawable.ic_stat_train)
-            .setContentTitle("${t.train.title}: întârziere +${e.delayMin} min")
-            .setContentText("Sosire estimată ${dest.name}: ${Format.time(e.destEstEpoch)} (oficial ${Format.time(t.trip.destSchedEpoch)})")
+            .setContentTitle(L.s(R.string.notif_delay_title, t.train.title, e.delayMin))
+            .setContentText(L.s(R.string.notif_delay_text, dest.name, Format.time(e.destEstEpoch), Format.time(t.trip.destSchedEpoch)))
             .setCategory(Notification.CATEGORY_STATUS)
             .setColor(BLUE)
             .setAutoCancel(true)
@@ -201,16 +204,16 @@ object Notifications {
     fun showConnection(ctx: Context, t: Tracking, e: AlertEvent.ConnectionRisk) {
         val c = t.connection ?: return
         val title = when (e.risk) {
-            ConnectionRisk.MISSED -> "Probabil pierzi legătura ${c.title}"
-            else -> "Legătura ${c.title} devine strânsă"
+            ConnectionRisk.MISSED -> L.s(R.string.notif_conn_missed, c.title)
+            else -> L.s(R.string.notif_conn_tight, c.title)
         }
         val margin = e.marginSec / 60
         val n = Notification.Builder(ctx, CH_ALERTS)
             .setSmallIcon(R.drawable.ic_stat_train)
             .setContentTitle(title)
             .setContentText(
-                "Sosești în ${c.station} ~${Format.time(t.trip.destEstEpoch)}, ${c.title} pleacă la ${Format.time(c.depEpoch)} " +
-                    (if (margin >= 0) "(rezervă $margin min)" else "(cu ${-margin} min înainte)")
+                L.s(R.string.notif_conn_text, c.station, Format.time(t.trip.destEstEpoch), c.title, Format.time(c.depEpoch)) + " " +
+                    (if (margin >= 0) L.s(R.string.notif_conn_text_spare, margin.toInt()) else L.s(R.string.notif_conn_text_late, (-margin).toInt()))
             )
             .setCategory(Notification.CATEGORY_STATUS)
             .setColor(BLUE)

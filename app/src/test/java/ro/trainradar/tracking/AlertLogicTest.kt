@@ -71,6 +71,39 @@ class AlertLogicTest {
         assertTrue(AlertLogic.evaluate(arrived, now + 10 * 60_000, settings, m).any { it is AlertEvent.AutoStop })
     }
 
+    @Test fun contactToldOnceAfterLeavingPenultimateStop() {
+        val m = AlertMemory()
+        val s = settings.copy(alarmMinutes = 0, trainAutoSend = true, contactPhone = "0722123456")
+        // alongM is 100 km; penultimate stop at 99.8 km → still in the station.
+        assertTrue(AlertLogic.evaluate(trip(), now, s, m, null, 7 to 99_800, 160_000).isEmpty())
+        // Penultimate stop at 99.5 km → the train has left it.
+        assertEquals(listOf(AlertEvent.TellContact(7)), AlertLogic.evaluate(trip(), now, s, m, null, 7 to 99_500, 160_000))
+        assertTrue(AlertLogic.evaluate(trip(), now, s, m, null, 7 to 99_500, 160_000).isEmpty())
+    }
+
+    @Test fun contactNotToldWhenOffOrNoContact() {
+        val on = settings.copy(alarmMinutes = 0, trainAutoSend = true, contactPhone = "0722123456")
+        assertTrue(AlertLogic.evaluate(trip(), now, on.copy(trainAutoSend = false), AlertMemory(), null, 7 to 50_000, 160_000).isEmpty())
+        assertTrue(AlertLogic.evaluate(trip(), now, on.copy(contactPhone = null), AlertMemory(), null, 7 to 50_000, 160_000).isEmpty())
+        assertTrue(AlertLogic.evaluate(trip(phase = Phase.WAITING_GPS), now, on, AlertMemory(), null, 7 to 50_000, 160_000).isEmpty())
+        // Already at the destination: too late to announce.
+        assertTrue(AlertLogic.evaluate(trip(), now, on, AlertMemory(), null, 7 to 50_000, 100_100).isEmpty())
+    }
+
+    @Test fun phoneNumbersForWhatsApp() {
+        assertEquals("40722123456", ContactMessenger.international("0722 123 456"))
+        assertEquals("40722123456", ContactMessenger.international("+40 722-123-456"))
+        assertEquals("4915112345678", ContactMessenger.international("0049 151 12345678"))
+        assertEquals(null, ContactMessenger.international("112"))
+    }
+
+    @Test fun smsSplitting() {
+        assertEquals(1, ContactMessenger.smsParts("a".repeat(160)).size)
+        assertEquals(2, ContactMessenger.smsParts("a".repeat(161)).size)
+        assertEquals(1, ContactMessenger.smsParts("ș".repeat(70)).size)
+        assertEquals(listOf(67, 67, 6), ContactMessenger.smsParts("ș".repeat(140)).map { it.length })
+    }
+
     @Test fun gpsIntervalAdapts() {
         assertEquals(15_000L, AlertLogic.gpsIntervalMs(trip(), batterySaver = true))
         assertEquals(2_000L, AlertLogic.gpsIntervalMs(trip(), batterySaver = false))

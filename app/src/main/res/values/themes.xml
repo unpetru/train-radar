@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.TrainRadar" parent="android:Theme.Material.NoActionBar">
+    <!-- Light; the dark variant is in values-night. -->
+    <style name="Theme.TrainRadar" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
     </style>
-    <color name="bg">#FF101418</color>
+    <color name="bg">#FFFDFBFF</color>
     <color name="ic_bg">#FF1B5E9E</color>
 </resources>

@@ -1,6 +1,8 @@
 package ro.trainradar.data
 
 import android.content.Context
+import ro.trainradar.L
+import ro.trainradar.R
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.math.abs
@@ -76,28 +78,28 @@ class WeatherRepository(context: Context) {
         prefs.getString(slot, null)?.let { runCatching { json.decodeFromString<Weather>(it) }.getOrNull() }
 
     companion object {
-        /** WMO weather code → (emoji, Romanian description). */
+        /** WMO weather code → (emoji, description in the app language). */
         fun describe(code: Int, isDay: Boolean = true): Pair<String, String> = when (code) {
-            0 -> (if (isDay) "☀️" else "🌙") to "Senin"
-            1 -> (if (isDay) "🌤️" else "🌙") to "Predominant senin"
-            2 -> "⛅" to "Parțial noros"
-            3 -> "☁️" to "Înnorat"
-            45, 48 -> "🌫️" to "Ceață"
-            51, 53, 55 -> "🌦️" to "Burniță"
-            56, 57 -> "🌧️" to "Burniță înghețată"
-            61 -> "🌦️" to "Ploaie slabă"
-            63 -> "🌧️" to "Ploaie"
-            65 -> "🌧️" to "Ploaie puternică"
-            66, 67 -> "🌧️" to "Ploaie înghețată"
-            71 -> "🌨️" to "Ninsoare slabă"
-            73 -> "🌨️" to "Ninsoare"
-            75 -> "❄️" to "Ninsoare abundentă"
-            77 -> "🌨️" to "Grăunțe de zăpadă"
-            80, 81 -> "🌦️" to "Averse"
-            82 -> "⛈️" to "Averse puternice"
-            85, 86 -> "🌨️" to "Averse de ninsoare"
-            95 -> "⛈️" to "Furtună"
-            96, 99 -> "⛈️" to "Furtună cu grindină"
+            0 -> (if (isDay) "☀️" else "🌙") to L.s(R.string.w_clear)
+            1 -> (if (isDay) "🌤️" else "🌙") to L.s(R.string.w_mainly_clear)
+            2 -> "⛅" to L.s(R.string.w_partly)
+            3 -> "☁️" to L.s(R.string.w_overcast)
+            45, 48 -> "🌫️" to L.s(R.string.w_fog)
+            51, 53, 55 -> "🌦️" to L.s(R.string.w_drizzle)
+            56, 57 -> "🌧️" to L.s(R.string.w_fz_drizzle)
+            61 -> "🌦️" to L.s(R.string.w_light_rain)
+            63 -> "🌧️" to L.s(R.string.w_rain)
+            65 -> "🌧️" to L.s(R.string.w_heavy_rain)
+            66, 67 -> "🌧️" to L.s(R.string.w_fz_rain)
+            71 -> "🌨️" to L.s(R.string.w_light_snow)
+            73 -> "🌨️" to L.s(R.string.w_snow)
+            75 -> "❄️" to L.s(R.string.w_heavy_snow)
+            77 -> "🌨️" to L.s(R.string.w_snow_grains)
+            80, 81 -> "🌦️" to L.s(R.string.w_showers)
+            82 -> "⛈️" to L.s(R.string.w_heavy_showers)
+            85, 86 -> "🌨️" to L.s(R.string.w_snow_showers)
+            95 -> "⛈️" to L.s(R.string.w_storm)
+            96, 99 -> "⛈️" to L.s(R.string.w_storm_hail)
             else -> "🌡️" to "—"
         }
     }

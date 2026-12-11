@@ -3,6 +3,8 @@ package ro.trainradar.tracking
 import android.content.Context
 import android.content.Intent
 import ro.trainradar.Format
+import ro.trainradar.L
+import ro.trainradar.R
 import ro.trainradar.engine.Phase
 import java.util.Locale
 
@@ -15,19 +17,20 @@ object Share {
         val late = trip.delaySec ?: 0
         return buildString {
             if (trip.phase == Phase.ARRIVED) {
-                append("Am ajuns la ${dest.name} cu ${t.train.title}.")
+                append(L.s(R.string.share_arrived, dest.name, t.train.title))
             } else {
-                append("Sunt în ${t.train.title} spre ${dest.name}. ")
-                append("Ajung estimat la ${Format.time(trip.destEstEpoch)}")
-                if (late >= 120) append(" (întârziere ${Format.delay(late)}, oficial ${Format.time(trip.destSchedEpoch)})")
+                append(L.s(R.string.share_on_train, t.train.title, dest.name)).append(' ')
+                append(L.s(R.string.share_eta, Format.time(trip.destEstEpoch)))
+                if (late >= 120) append(' ').append(L.s(R.string.share_late, Format.delay(late), Format.time(trip.destSchedEpoch)))
                 append(". ")
-                append("Mai am ${Format.km(trip.destDistM)}.")
-                trip.nextStopIndex?.let { append(" Urmează ${t.train.points[it].name}.") }
+                append(L.s(R.string.share_left, Format.km(trip.destDistM)))
+                trip.nextStopIndex?.let { append(' ').append(L.s(R.string.share_next, t.train.points[it].name)) }
             }
             val lat = t.myLat ?: trip.routeLat
             val lon = t.myLon ?: trip.routeLon
             if (lat != null && lon != null) {
-                append("\nPoziție: https://www.openstreetmap.org/?mlat=%.5f&mlon=%.5f#map=12/%.5f/%.5f"
+                append('\n').append(L.s(R.string.share_position))
+                append(" https://www.openstreetmap.org/?mlat=%.5f&mlon=%.5f#map=12/%.5f/%.5f"
                     .format(Locale.US, lat, lon, lat, lon))
             }
         }
@@ -37,6 +40,6 @@ object Share {
         val send = Intent(Intent.ACTION_SEND)
             .setType("text/plain")
             .putExtra(Intent.EXTRA_TEXT, text(t))
-        return Intent.createChooser(send, "Trimite ora sosirii")
+        return Intent.createChooser(send, L.s(R.string.share_chooser))
     }
 }

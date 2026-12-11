@@ -58,6 +58,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ro.trainradar.Format
 import ro.trainradar.MainViewModel
+import ro.trainradar.R
+import androidx.compose.ui.res.stringResource
 import ro.trainradar.UiState
 import ro.trainradar.data.Weather
 import ro.trainradar.data.WeatherRepository
@@ -75,7 +77,9 @@ fun AppTheme(content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
     val scheme = runCatching { if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx) }
         .getOrElse { if (dark) darkColorScheme() else lightColorScheme() }
-    MaterialTheme(colorScheme = scheme, content = content)
+    androidx.compose.runtime.CompositionLocalProvider(LocalDarkMap provides dark) {
+        MaterialTheme(colorScheme = scheme, content = content)
+    }
 }
 
 @Composable
@@ -84,6 +88,7 @@ fun TrainRadarScreen(state: UiState, vm: MainViewModel) {
         Box(Modifier.padding(pad).fillMaxSize()) {
             when {
                 state.showHistory -> HistoryScreen(state, vm)
+                state.showCar && !(state.tracking && state.train != null) -> CarScreen(state, vm)
                 state.tracking && state.train != null -> TrackingScreen(state, vm)
                 else -> SetupScreen(state, vm)
             }
@@ -102,15 +107,15 @@ private fun SetupScreen(s: UiState, vm: MainViewModel) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Train Radar", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f))
-            TextButton(onClick = vm::openHistory) { Text("Istoric") }
+            TextButton(onClick = vm::openHistory) { Text(stringResource(R.string.history)) }
         }
-        Text("În ce tren ești?", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.which_train), style = MaterialTheme.typography.titleMedium)
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = s.number,
                 onValueChange = vm::onNumberChange,
-                label = { Text("Numărul trenului (ex. 1836)") },
+                label = { Text(stringResource(R.string.train_number_hint)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { vm.search() }),
@@ -118,13 +123,16 @@ private fun SetupScreen(s: UiState, vm: MainViewModel) {
             )
             Spacer(Modifier.width(8.dp))
             Button(onClick = vm::search, enabled = !s.searching && s.number.isNotBlank() && !s.refreshing) {
-                Text("Caută")
+                Text(stringResource(R.string.search))
             }
         }
 
         if (s.searching) CircularProgressIndicator()
         s.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (s.train == null) IntlCard(s, vm)
+        if (s.train == null) OutlinedButton(onClick = vm::openCar, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.car_trip_button))
+        }
         s.train?.let { TrainCard(s, it, vm) }
 
         HorizontalDivider()
@@ -137,13 +145,13 @@ private fun SetupScreen(s: UiState, vm: MainViewModel) {
             }
         } else {
             OutlinedButton(onClick = vm::refreshData, enabled = s.online) {
-                Text("Actualizează mersul trenurilor")
+                Text(stringResource(R.string.refresh_timetable))
             }
         }
-        if (!s.online) Text("Fără internet — folosesc datele salvate pe telefon.", style = MaterialTheme.typography.bodySmall)
+        if (!s.online) Text(stringResource(R.string.offline_saved), style = MaterialTheme.typography.bodySmall)
         SettingsCard(s, vm)
         Text(
-            "Date: mersul oficial al trenurilor (data.gov.ro), hărți © OpenStreetMap / OpenFreeMap / OpenRailwayMap, vreme Open-Meteo.",
+            stringResource(R.string.credits),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -161,11 +169,11 @@ private fun TrainCard(s: UiState, t: TrainTimetable, vm: MainViewModel) {
                     "${t.terminus.name} ${Format.time(serviceEpochSec(date, t.terminus.arr))}",
             )
             Text(
-                "Plecare ${Format.date(date)} · ${Format.km(t.terminus.kmM.toDouble())} · ${t.stopIndices.size} opriri",
+                stringResource(R.string.train_card_departure, Format.date(date), Format.km(t.terminus.kmM.toDouble()), t.stopIndices.size),
                 style = MaterialTheme.typography.bodySmall,
             )
             if (!s.runsOnDate) Text(
-                "Atenție: după calendarul oficial, trenul nu circulă în această zi.",
+                stringResource(R.string.not_running),
                 color = Warn, style = MaterialTheme.typography.bodySmall,
             )
 
@@ -174,7 +182,7 @@ private fun TrainCard(s: UiState, t: TrainTimetable, vm: MainViewModel) {
             Box {
                 OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        "Cobor la: " + t.points[s.destIndex].name + "  " +
+                        stringResource(R.string.get_off_at, t.points[s.destIndex].name) + "  " +
                             Format.time(serviceEpochSec(date, t.points[s.destIndex].arr)) + "  ▾",
                     )
                 }
@@ -189,8 +197,8 @@ private fun TrainCard(s: UiState, t: TrainTimetable, vm: MainViewModel) {
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = vm::start) { Text("Pornește urmărirea") }
-                TextButton(onClick = vm::clearTrain) { Text("Anulează") }
+                Button(onClick = vm::start) { Text(stringResource(R.string.start_tracking)) }
+                TextButton(onClick = vm::clearTrain) { Text(stringResource(R.string.cancel)) }
             }
         }
     }
@@ -232,14 +240,14 @@ private fun TrackingScreen(s: UiState, vm: MainViewModel) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("${t.title} → ${t.points[s.destIndex].name}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text(statusLine(s), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(statusLine(s, LocalContext.current), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     TextButton(onClick = {
                         ro.trainradar.tracking.TripTracker.state.value?.let {
                             runCatching { ctx.startActivity(ro.trainradar.tracking.Share.chooser(ctx, it)) }
                         }
-                    }) { Text("Trimite") }
-                    TextButton(onClick = vm::stop) { Text("Oprește") }
+                    }) { Text(stringResource(R.string.share)) }
+                    TextButton(onClick = vm::stop) { Text(stringResource(R.string.stop)) }
                 }
             }
             item { SystemWarnings(s) }
@@ -250,7 +258,7 @@ private fun TrackingScreen(s: UiState, vm: MainViewModel) {
             item { ConnectionCard(s, vm) }
             item { WindowCard(s, vm::retryPois) }
             item { WeatherCard(s) }
-            item { Text("Toate stațiile", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp)) }
+            item { Text(stringResource(R.string.all_stops), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp)) }
             items(t.stopIndices.filter { it <= s.destIndex }) { i -> StopRow(s, i) }
             item { SettingsCard(s, vm) }
             item { Spacer(Modifier.height(24.dp)) }
@@ -258,26 +266,26 @@ private fun TrackingScreen(s: UiState, vm: MainViewModel) {
     }
 }
 
-private fun statusLine(s: UiState): String {
+private fun statusLine(s: UiState, c: android.content.Context): String {
     val trip = s.trip
     val parts = mutableListOf<String>()
     parts += when (trip?.phase) {
-        Phase.WAITING_GPS, null -> "Aștept GPS… (estimez după orar)"
-        Phase.BEFORE_DEPARTURE -> "Înainte de plecare"
-        Phase.RUNNING -> "În mers"
-        Phase.AT_STATION -> "Staționează"
-        Phase.ARRIVED -> "Ai ajuns"
-        Phase.OFF_ROUTE -> "Ești la ${Format.km(trip.offRouteM)} de traseu"
+        Phase.WAITING_GPS, null -> c.getString(R.string.status_waiting_gps)
+        Phase.BEFORE_DEPARTURE -> c.getString(R.string.status_before)
+        Phase.RUNNING -> c.getString(R.string.status_running)
+        Phase.AT_STATION -> c.getString(R.string.status_at_station)
+        Phase.ARRIVED -> c.getString(R.string.status_arrived)
+        Phase.OFF_ROUTE -> c.getString(R.string.status_off_route, Format.km(trip.offRouteM))
     }
     trip?.accuracyM?.let { parts += "GPS ±${it.toInt()} m" }
-    s.gpsIntervalSec?.let { if (it > 2) parts += "economie baterie (GPS la ${it}s)" }
-    if (s.serviceRunning) parts += "în fundal ✓"
-    parts += if (s.online) "online" else "fără semnal"
+    s.gpsIntervalSec?.let { if (it > 2) parts += c.getString(R.string.status_battery, it) }
+    if (s.serviceRunning) parts += c.getString(R.string.status_background)
+    parts += c.getString(if (s.online) R.string.status_online else R.string.status_offline)
     s.offlineMap?.let { p ->
         parts += when {
-            p.failed -> "hartă offline: eroare"
-            p.doneRegions >= p.totalRegions -> "hartă offline ✓"
-            else -> "hartă offline ${p.doneRegions}/${p.totalRegions}"
+            p.failed -> c.getString(R.string.status_map_error)
+            p.doneRegions >= p.totalRegions -> c.getString(R.string.status_map_done)
+            else -> c.getString(R.string.status_map_progress, p.doneRegions, p.totalRegions)
         }
     }
     return parts.joinToString(" · ")
@@ -287,7 +295,7 @@ private fun statusLine(s: UiState): String {
 private fun SpeedDelayRow(s: UiState) {
     val trip = s.trip
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        BigTile("Viteză", trip?.speedKmh?.let { "$it km/h" } ?: "—", null, Modifier.weight(1f))
+        BigTile(stringResource(R.string.speed), trip?.speedKmh?.let { "$it km/h" } ?: "—", null, Modifier.weight(1f))
         val d = trip?.delaySec
         val color = when {
             d == null -> null
@@ -295,7 +303,7 @@ private fun SpeedDelayRow(s: UiState) {
             d < 600 -> Warn
             else -> Late
         }
-        BigTile("Întârziere", Format.delay(d), color, Modifier.weight(1f))
+        BigTile(stringResource(R.string.delay), Format.delay(d), color, Modifier.weight(1f))
     }
 }
 
@@ -316,14 +324,13 @@ private fun NextStopCard(s: UiState) {
     val i = trip.nextStopIndex
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Stația următoare", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.next_stop), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (i == null) {
-                Text(if (trip.phase == Phase.ARRIVED) "Ai ajuns la destinație" else "—", style = MaterialTheme.typography.titleLarge)
+                Text(if (trip.phase == Phase.ARRIVED) stringResource(R.string.arrived_dest) else "—", style = MaterialTheme.typography.titleLarge)
             } else {
                 Text(t.points[i].name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text(
-                    "${Format.km(trip.nextStopDistM)} · oficial ${Format.time(trip.nextStopSchedEpoch)} · " +
-                        "estimat ${Format.time(trip.nextStopEstEpoch)}",
+                    stringResource(R.string.next_stop_line, Format.km(trip.nextStopDistM), Format.time(trip.nextStopSchedEpoch), Format.time(trip.nextStopEstEpoch)),
                 )
             }
         }
@@ -337,14 +344,14 @@ private fun ArrivalCard(s: UiState) {
     val remaining = trip.destEstEpoch - System.currentTimeMillis() / 1000
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Sosire la ${dest.name}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.arrival_at, dest.name), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row {
                 Column(Modifier.weight(1f)) {
-                    Text("Oficial", style = MaterialTheme.typography.labelSmall)
+                    Text(stringResource(R.string.official), style = MaterialTheme.typography.labelSmall)
                     Text(Format.time(trip.destSchedEpoch), fontSize = 26.sp, fontWeight = FontWeight.Bold)
                 }
                 Column(Modifier.weight(1f)) {
-                    Text("Estimat", style = MaterialTheme.typography.labelSmall)
+                    Text(stringResource(R.string.estimated), style = MaterialTheme.typography.labelSmall)
                     val late = trip.destEstEpoch - trip.destSchedEpoch >= 120
                     Text(
                         Format.time(trip.destEstEpoch), fontSize = 26.sp, fontWeight = FontWeight.Bold,
@@ -352,7 +359,7 @@ private fun ArrivalCard(s: UiState) {
                     )
                 }
             }
-            Text("Mai ai ${Format.km(trip.destDistM)} · ${Format.duration(remaining)}", style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.remaining, Format.km(trip.destDistM), Format.duration(remaining)), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
@@ -363,14 +370,15 @@ private fun WeatherCard(s: UiState) {
     val dest = s.train!!.points[s.destIndex]
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Vremea", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            WeatherLine("Aici, acum", s.weatherHere?.let { it.tempC to it.code }, s.weatherHere, extra = s.weatherHere?.feelsC?.let { "resimțit ${Format.temp(it)}" })
-            WeatherLine("${dest.name}, acum", s.weatherDest?.let { it.tempC to it.code }, s.weatherDest)
+            Text(stringResource(R.string.weather), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val feels = s.weatherHere?.feelsC?.let { stringResource(R.string.feels_like, Format.temp(it)) }
+            WeatherLine(stringResource(R.string.weather_here_now), s.weatherHere?.let { it.tempC to it.code }, s.weatherHere, extra = feels)
+            WeatherLine(stringResource(R.string.weather_dest_now, dest.name), s.weatherDest?.let { it.tempC to it.code }, s.weatherDest)
             val eta = trip?.destEstEpoch
-            WeatherLine("${dest.name}, la sosire (${Format.time(eta)})", eta?.let { s.weatherDest?.at(it) }, s.weatherDest)
+            WeatherLine(stringResource(R.string.weather_dest_arrival, dest.name, Format.time(eta)), eta?.let { s.weatherDest?.at(it) }, s.weatherDest)
             val oldest = listOfNotNull(s.weatherHere?.fetchedAtMs, s.weatherDest?.fetchedAtMs).minOrNull()
             oldest?.let {
-                Text("actualizat ${Format.timeMs(it)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.updated_at, Format.timeMs(it)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -379,7 +387,7 @@ private fun WeatherCard(s: UiState) {
 @Composable
 private fun WeatherLine(label: String, value: Pair<Double, Int>?, w: Weather?, extra: String? = null) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        val (emoji, desc) = value?.let { WeatherRepository.describe(it.second, w?.isDay ?: true) } ?: ("·" to "fără date")
+        val (emoji, desc) = value?.let { WeatherRepository.describe(it.second, w?.isDay ?: true) } ?: ("·" to stringResource(R.string.no_data))
         Text(emoji, fontSize = 26.sp, modifier = Modifier.width(44.dp))
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

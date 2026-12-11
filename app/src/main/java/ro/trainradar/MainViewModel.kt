@@ -41,6 +41,11 @@ import ro.trainradar.tracking.TripRecord
 import ro.trainradar.tracking.Session
 import ro.trainradar.tracking.TrackingService
 import ro.trainradar.tracking.TripTracker
+import ro.trainradar.car.CarPlace
+import ro.trainradar.car.CarRepository
+import ro.trainradar.car.CarService
+import ro.trainradar.car.CarTracker
+import ro.trainradar.car.CarTrip
 import java.time.LocalDate
 
 data class UiState(
@@ -81,6 +86,7 @@ data class UiState(
     val connError: String? = null,
     val pois: List<Poi> = emptyList(),
     val poisState: String? = null,
+    val poisFailed: Boolean = false,
     val showHistory: Boolean = false,
     val history: List<TripRecord> = emptyList(),
     // international trains & real time (Transitous)
@@ -91,6 +97,17 @@ data class UiState(
     val intlStations: List<IntlStation> = emptyList(),
     val intlStation: IntlStation? = null,
     val intlDepartures: List<IntlDeparture> = emptyList(),
+    // car trip
+    val showCar: Boolean = false,
+    val car: CarTrip? = null,
+    val carQuery: String = "",
+    val carBusy: Boolean = false,
+    val carError: String? = null,
+    val carResults: List<CarPlace> = emptyList(),
+    val carDest: CarPlace? = null,
+    // app language: "system", "ro" or "en"
+    val language: String = "system",
+    val smsAllowed: Boolean = false,
 )
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -131,6 +148,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             AppSettings.flow(app).collect { s -> if (s != null) _state.update { it.copy(settings = s) } }
         }
         viewModelScope.launch { TripTracker.state.collect { mirror(it) } }
+        viewModelScope.launch { CarTracker.state.collect { c -> _state.update { it.copy(car = c, showCar = it.showCar || c != null) } } }
+        restoreCar()
         restoreSession()
         if (!repo.hasData()) refreshData()
     }
@@ -170,10 +189,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun updateDataInfo() {
         val idx = repo.currentIndex()
-        val info = if (idx == null) "Mersul trenurilor nu e descărcat încă" else {
+        val info = if (idx == null) L.s(R.string.data_none) else {
             val trains = idx.files.sumOf { it.numbers.size }
             val date = java.time.Instant.ofEpochMilli(idx.updatedAtMs).atZone(RO_ZONE).toLocalDate()
-            "Mers oficial: $trains trenuri, ${idx.files.size} fișiere · actualizat ${Format.date(date)}"
+            L.s(R.string.data_info, trains, idx.files.size, Format.date(date))
         }
         _state.update { it.copy(dataInfo = info) }
     }
@@ -181,11 +200,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun refreshData() {
         if (_state.value.refreshing) return
         viewModelScope.launch {
-            _state.update { it.copy(refreshing = true, refreshMsg = "Pornesc…", error = null) }
+            _state.update { it.copy(refreshing = true, refreshMsg = L.s(R.string.starting), error = null) }
             runCatching {
                 repo.refresh { msg -> _state.update { it.copy(refreshMsg = msg) } }
             }.onFailure { e ->
-                _state.update { it.copy(error = "Nu am putut descărca mersul trenurilor: ${e.message}") }
+                _state.update { it.copy(error = L.s(R.string.data_failed, e.message ?: "")) }
             }
             _state.update { it.copy(refreshing = false, refreshMsg = null) }
             updateDataInfo()
@@ -209,8 +228,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 _state.update {
                     it.copy(
                         searching = false,
-                        error = if (!repo.hasData()) "Descarcă întâi mersul trenurilor."
-                        else "Trenul $number nu apare în mersul oficial (operatori din România).",
+                        error = if (!repo.hasData()) L.s(R.string.download_first)
+                        else L.s(R.string.train_not_found, number),
                     )
                 }
                 return@launch
@@ -236,7 +255,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             _state.update { it.copy(intlBusy = true, intlError = null) }
             runCatching { block() }.onFailure { e ->
-                _state.update { it.copy(intlError = "Transitous: ${e.message ?: "eroare"}") }
+                _state.update { it.copy(intlError = "Transitous: ${e.message ?: L.s(R.string.error_generic)}") }
             }
             _state.update { it.copy(intlBusy = false) }
         }
@@ -250,7 +269,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _state.update {
                 it.copy(
                     intlStations = list, intlStation = null, intlDepartures = emptyList(),
-                    intlError = if (list.isEmpty()) "Nicio gară găsită pentru „$q”." else null,
+                    intlError = if (list.isEmpty()) L.s(R.string.intl_no_station, q) else null,
                 )
             }
         }
@@ -261,7 +280,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // From 30 min ago: I may already be on a train that left a little earlier.
         val list = transitous.departures(st.id, System.currentTimeMillis() / 1000 - 30 * 60)
         _state.update {
-            it.copy(intlDepartures = list, intlError = if (list.isEmpty()) "Niciun tren din ${st.name} în perioada asta." else null)
+            it.copy(intlDepartures = list, intlError = if (list.isEmpty()) L.s(R.string.intl_no_trains, st.name) else null)
         }
     }
 
@@ -335,16 +354,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         if (!_state.value.online) {
-            _state.update { it.copy(poisState = "Se descarcă când ai internet.") }
+            _state.update { it.copy(poisState = L.s(R.string.pois_offline), poisFailed = false) }
             return
         }
         viewModelScope.launch {
-            _state.update { it.copy(poisState = "Caut locuri de văzut pe traseu… (1–2 minute)") }
+            _state.update { it.copy(poisState = L.s(R.string.pois_loading), poisFailed = false) }
             runCatching { poiRepo.load(train) }
                 .onSuccess { list -> _state.update { it.copy(pois = list, poisState = null) } }
                 .onFailure { e ->
                     android.util.Log.w("TrainRadar", "POI download failed", e)
-                    _state.update { it.copy(poisState = "Nu am putut descărca locurile de pe traseu (${e.message}).") }
+                    _state.update { it.copy(poisState = L.s(R.string.pois_failed, e.message ?: ""), poisFailed = true) }
                 }
         }
     }
@@ -365,6 +384,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(needsPermission = false) }
         refreshSystemStatus()
         fallbackJob?.cancel()
+        if (CarTracker.isActive && !TripTracker.isActive) {
+            if (location) runCatching { CarService.start(getApplication()) }
+            return
+        }
         if (location) {
             runCatching { TrackingService.start(getApplication()) }
         } else {
@@ -421,7 +444,98 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---------- settings & system ----------
 
-    fun updateSettings(s: AppSettings) = AppSettings.save(getApplication(), s)
+    fun updateSettings(s: AppSettings) {
+        val old = _state.value.settings
+        AppSettings.save(getApplication(), s)
+        if (s.theme != old.theme) NightMode.apply(getApplication(), s.theme)
+    }
+
+    fun setLanguage(lang: String) {
+        _state.update { it.copy(language = lang) }
+        AppLanguage.set(getApplication(), lang)
+    }
+
+    fun setContact(name: String?, phone: String?) =
+        updateSettings(_state.value.settings.copy(contactName = name, contactPhone = phone))
+
+    // ---------- car trip ----------
+
+    fun openCar() = _state.update { it.copy(showCar = true) }
+
+    fun closeCar() = _state.update { it.copy(showCar = false, carResults = emptyList(), carError = null) }
+
+    fun onCarQuery(v: String) = _state.update { it.copy(carQuery = v, carError = null) }
+
+    fun searchCar() {
+        val q = _state.value.carQuery.trim()
+        if (q.length < 3) return
+        viewModelScope.launch {
+            _state.update { it.copy(carBusy = true, carError = null, carDest = null) }
+            val near = lastKnownLocation()
+            runCatching { CarRepository.search(q, near) }
+                .onSuccess { list ->
+                    _state.update {
+                        it.copy(carResults = list, carError = if (list.isEmpty()) L.s(R.string.car_no_results, q) else null)
+                    }
+                }
+                .onFailure { e -> _state.update { it.copy(carError = e.message ?: L.s(R.string.error_generic)) } }
+            _state.update { it.copy(carBusy = false) }
+        }
+    }
+
+    fun pickCarDest(p: CarPlace) = _state.update { it.copy(carDest = p, carResults = emptyList()) }
+
+    fun clearCarDest() = _state.update { it.copy(carDest = null) }
+
+    /** Starts the car trip; the screen asks for location first. */
+    fun startCar() {
+        val dest = _state.value.carDest ?: return
+        CarTracker.begin(dest)
+        CarTracker.save(getApplication(), dest, System.currentTimeMillis())
+        _state.update { it.copy(needsPermission = true, carDest = null) }
+    }
+
+    fun stopCar() {
+        runCatching { CarService.stop(getApplication()) }
+        CarTracker.end()
+        CarTracker.clear(getApplication())
+    }
+
+    fun sendCarNow() = runCatching { CarService.sendNow(getApplication()) }
+
+    private fun restoreCar() {
+        if (CarTracker.isActive) return
+        val saved = CarTracker.saved(getApplication()) ?: return
+        // A car trip older than a day was left behind.
+        if (System.currentTimeMillis() - saved.second > 24 * 3600_000L) {
+            CarTracker.clear(getApplication())
+            return
+        }
+        CarTracker.begin(saved.first)
+        CarTracker.update {
+            it.copy(
+                startedAtMs = saved.second,
+                sent = CarTracker.sentResult(getApplication()),
+            )
+        }
+        _state.update { it.copy(needsPermission = true) }
+    }
+
+    @android.annotation.SuppressLint("MissingPermission")
+    private suspend fun lastKnownLocation(): Pair<Double, Double>? {
+        if (!_state.value.hasLocation) return null
+        return runCatching {
+            val l = kotlinx.coroutines.withTimeoutOrNull(3_000) {
+                kotlinx.coroutines.suspendCancellableCoroutine<android.location.Location?> { cont ->
+                    com.google.android.gms.location.LocationServices.getFusedLocationProviderClient(getApplication<Application>())
+                        .lastLocation
+                        .addOnSuccessListener { cont.resumeWith(Result.success(it)) }
+                        .addOnFailureListener { cont.resumeWith(Result.success(null)) }
+                }
+            }
+            l?.let { it.latitude to it.longitude }
+        }.getOrNull()
+    }
 
     /** Re-read permission/battery state (call on resume: the user may have changed it in Settings). */
     fun refreshSystemStatus() {
@@ -436,6 +550,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 notificationsAllowed = nm.areNotificationsEnabled(),
                 liveUpdatesAllowed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) nm.canPostPromotedNotifications() else true,
                 batteryUnrestricted = pm.isIgnoringBatteryOptimizations(app.packageName),
+                smsAllowed = app.checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED,
+                language = AppLanguage.get(app),
             )
         }
     }

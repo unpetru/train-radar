@@ -2,6 +2,7 @@ package ro.trainradar.tracking
 
 import ro.trainradar.engine.Phase
 import ro.trainradar.engine.TripState
+import ro.trainradar.model.TrainTimetable
 
 sealed interface AlertEvent {
     /** Time to get ready: my stop is close. */
@@ -15,10 +16,14 @@ sealed interface AlertEvent {
 
     /** The change of train got tight, or will probably be missed. */
     data class ConnectionRisk(val marginSec: Long, val risk: ro.trainradar.tracking.ConnectionRisk) : AlertEvent
+
+    /** The train left the stop before mine: tell my contact when I arrive. */
+    data class TellContact(val fromIndex: Int) : AlertEvent
 }
 
 /** What has already been announced during this trip. */
 class AlertMemory {
+    var contactSent = false
     var alarmFired = false
     var delayLevel = 0
     var arrivedAtMs: Long? = null
@@ -30,11 +35,34 @@ object AlertLogic {
     const val WAKE_DIST_M = 2_000.0
     const val AUTO_STOP_MS = 10 * 60_000L
 
+    /** Distance past the station after which the train has surely left it. */
+    const val LEFT_STATION_M = 400
+
+    /** The last stop where the train halts before my destination (the "penultimate station"). */
+    fun penultimateStop(train: TrainTimetable, destIndex: Int): Int? =
+        (destIndex - 1 downTo 0).firstOrNull { train.points[it].stop || it == 0 }
+
     fun evaluate(
         trip: TripState, nowMs: Long, s: AppSettings, m: AlertMemory, connectionMarginSec: Long? = null,
+        /** Index and km mark (metres) of the stop before mine; null to skip the contact message. */
+        penultimate: Pair<Int, Int>? = null,
+        destKmM: Int? = null,
     ): List<AlertEvent> {
         val out = ArrayList<AlertEvent>()
         val nowSec = nowMs / 1000
+
+        // Tell my contact once, when the train is on its way from the stop before mine.
+        if (s.trainAutoSend && s.hasContact && !m.contactSent && penultimate != null &&
+            (trip.phase == Phase.RUNNING || trip.phase == Phase.AT_STATION)
+        ) {
+            val (idx, km) = penultimate
+            val left = trip.alongM > km + LEFT_STATION_M
+            val beforeDest = destKmM == null || trip.alongM < destKmM - 200
+            if (left && beforeDest) {
+                m.contactSent = true
+                out += AlertEvent.TellContact(idx)
+            }
+        }
 
         // Wake-up alarm before my stop.
         if (s.alarmMinutes > 0 && !m.alarmFired && trip.phase != Phase.ARRIVED && trip.phase != Phase.OFF_ROUTE &&

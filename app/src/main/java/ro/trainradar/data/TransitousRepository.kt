@@ -39,7 +39,7 @@ class TransitousRepository(context: Context) {
     }
 
     private suspend fun get(url: HttpUrl): JsonElement = withContext(Dispatchers.IO) {
-        if (!enabled) throw IOException("Transitous nu e configurat (lipsește contactul).")
+        if (!enabled) throw IOException(ro.trainradar.L.s(ro.trainradar.R.string.transitous_disabled))
         val req = Request.Builder().url(url).header("User-Agent", userAgent).build()
         Http.client.newCall(req).execute().use { r ->
             if (!r.isSuccessful) throw IOException("Transitous HTTP ${r.code}")

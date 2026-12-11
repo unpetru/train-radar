@@ -39,6 +39,8 @@ import androidx.compose.ui.platform.LocalUriHandler
 import ro.trainradar.Format
 import ro.trainradar.data.TransitousRepository
 import ro.trainradar.MainViewModel
+import ro.trainradar.R
+import androidx.compose.ui.res.stringResource
 import ro.trainradar.UiState
 import ro.trainradar.tracking.ConnectionRisk
 import ro.trainradar.tracking.Connections
@@ -57,36 +59,36 @@ fun ConnectionCard(s: UiState, vm: MainViewModel) {
     val dest = s.train?.points?.getOrNull(s.destIndex) ?: return
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Legătură în ${dest.name}", style = MaterialTheme.typography.labelMedium,
+            Text(stringResource(R.string.conn_title, dest.name), style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             val c = s.connection
             val margin = s.connectionMarginSec
             if (c != null && margin != null) {
                 val risk = Connections.risk(margin)
                 val (color, verdict) = when (risk) {
-                    ConnectionRisk.OK -> OnTime to "Prinzi legătura"
-                    ConnectionRisk.TIGHT -> Warn to "Legătură strânsă"
-                    ConnectionRisk.MISSED -> Late to "Probabil pierzi legătura"
+                    ConnectionRisk.OK -> OnTime to stringResource(R.string.conn_ok)
+                    ConnectionRisk.TIGHT -> Warn to stringResource(R.string.conn_tight)
+                    ConnectionRisk.MISSED -> Late to stringResource(R.string.conn_missed)
                 }
                 Text(verdict, color = color, fontWeight = FontWeight.Bold, fontSize = 20.sp)
-                Text("${c.title} pleacă din ${c.station} la ${Format.time(c.depEpoch)}")
+                Text(stringResource(R.string.conn_departs, c.title, c.station, Format.time(c.depEpoch)))
                 Text(
-                    if (margin >= 0) "Rezervă: ${margin / 60} min (sosești ~${Format.time(s.trip?.destEstEpoch)})"
-                    else "Ajungi cu ${-margin / 60} min după plecarea ei",
+                    if (margin >= 0) stringResource(R.string.conn_margin, (margin / 60).toInt(), Format.time(s.trip?.destEstEpoch))
+                    else stringResource(R.string.conn_late, (-margin / 60).toInt()),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                TextButton(onClick = vm::clearConnection) { Text("Șterge legătura") }
+                TextButton(onClick = vm::clearConnection) { Text(stringResource(R.string.conn_clear)) }
             } else {
                 var number by remember { mutableStateOf("") }
                 Text(
-                    "Schimbi trenul în ${dest.name}? Scrie numărul trenului următor și îți spun dacă îl prinzi.",
+                    stringResource(R.string.conn_prompt, dest.name),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
                         value = number,
                         onValueChange = { number = it.filter { ch -> ch.isDigit() }.take(6) },
-                        label = { Text("Tren de legătură") },
+                        label = { Text(stringResource(R.string.conn_field)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { vm.setConnection(number) }),
@@ -94,7 +96,7 @@ fun ConnectionCard(s: UiState, vm: MainViewModel) {
                     )
                     Spacer(Modifier.width(8.dp))
                     if (s.connBusy) CircularProgressIndicator()
-                    else Button(onClick = { vm.setConnection(number) }, enabled = number.isNotBlank()) { Text("Verifică") }
+                    else Button(onClick = { vm.setConnection(number) }, enabled = number.isNotBlank()) { Text(stringResource(R.string.conn_check)) }
                 }
                 s.connError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             }
@@ -104,6 +106,23 @@ fun ConnectionCard(s: UiState, vm: MainViewModel) {
 
 // ======================= out of the window =======================
 
+/** POI kinds are stored as Romanian keys (in the cached files); shown in the app language. */
+@Composable
+private fun poiKind(kind: String): String = when (kind) {
+    "castel" -> stringResource(R.string.poi_castle)
+    "cetate" -> stringResource(R.string.poi_fortress)
+    "ruine" -> stringResource(R.string.poi_ruins)
+    "mănăstire" -> stringResource(R.string.poi_monastery)
+    "catedrală" -> stringResource(R.string.poi_cathedral)
+    "sit arheologic" -> stringResource(R.string.poi_archaeo)
+    "vârf" -> stringResource(R.string.poi_peak)
+    "lac de acumulare" -> stringResource(R.string.poi_reservoir)
+    "lac" -> stringResource(R.string.poi_lake)
+    "punct de belvedere" -> stringResource(R.string.poi_viewpoint)
+    "atracție" -> stringResource(R.string.poi_attraction)
+    else -> kind
+}
+
 @Composable
 fun WindowCard(s: UiState, onRetry: () -> Unit) {
     val trip = s.trip ?: return
@@ -111,14 +130,14 @@ fun WindowCard(s: UiState, onRetry: () -> Unit) {
         .take(6)
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Ce se vede pe geam", style = MaterialTheme.typography.labelMedium,
+            Text(stringResource(R.string.window_title), style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             s.poisState?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-            if (s.poisState?.startsWith("Nu am putut") == true && s.online) {
-                TextButton(onClick = onRetry) { Text("Reîncearcă") }
+            if (s.poisFailed && s.online) {
+                TextButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
             }
             if (s.poisState == null && ahead.isEmpty()) {
-                Text("Nimic notabil mai departe pe traseu.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.window_nothing), style = MaterialTheme.typography.bodySmall)
             }
             ahead.forEach { p ->
                 val dist = p.alongM - trip.alongM
@@ -127,17 +146,17 @@ fun WindowCard(s: UiState, onRetry: () -> Unit) {
                         modifier = Modifier.width(36.dp))
                     Column(Modifier.weight(1f)) {
                         Text(p.name, fontWeight = FontWeight.SemiBold)
-                        val what = p.kind + (p.ele?.let { " $it m" } ?: "")
+                        val what = poiKind(p.kind) + (p.ele?.let { " $it m" } ?: "")
                         Text(
-                            "$what · pe ${if (p.left) "stânga" else "dreapta"} · la ${Format.km(p.offsetM)} de linie",
+                            stringResource(R.string.window_line, what, stringResource(if (p.left) R.string.side_left else R.string.side_right), Format.km(p.offsetM)),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Text(if (dist <= 300) "acum" else "în ${Format.km(dist)}", style = MaterialTheme.typography.bodyMedium)
+                    Text(if (dist <= 300) stringResource(R.string.now) else stringResource(R.string.in_dist, Format.km(dist)), style = MaterialTheme.typography.bodyMedium)
                 }
             }
-            Text("Date © OpenStreetMap", style = MaterialTheme.typography.labelSmall,
+            Text(stringResource(R.string.osm_credit), style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -149,7 +168,7 @@ fun WindowCard(s: UiState, onRetry: () -> Unit) {
 private fun TransitousCredit() {
     val uri = LocalUriHandler.current
     TextButton(onClick = { uri.openUri(TransitousRepository.SOURCES_URL) }, contentPadding = PaddingValues(0.dp)) {
-        Text("Date: Transitous și sursele lui", style = MaterialTheme.typography.labelSmall)
+        Text(stringResource(R.string.intl_credit), style = MaterialTheme.typography.labelSmall)
     }
 }
 
@@ -157,21 +176,21 @@ private fun TransitousCredit() {
 fun IntlCard(s: UiState, vm: MainViewModel) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Tren internațional sau din alt operator", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.intl_title), style = MaterialTheme.typography.titleSmall)
             if (!TransitousRepository.enabled) {
                 Text(
-                    "Dezactivat: lipsește contactul pentru Transitous (vezi README, „transitous.contact”).",
+                    stringResource(R.string.intl_disabled),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 return@Column
             }
-            Text("Scrie gara în care te-ai urcat, apoi alege trenul din plecări.", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.intl_help), style = MaterialTheme.typography.bodySmall)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = s.intlQuery,
                     onValueChange = vm::onIntlQuery,
-                    label = { Text("Gara de plecare (ex. Budapest-Keleti)") },
+                    label = { Text(stringResource(R.string.intl_field)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { vm.searchStations() }),
@@ -179,7 +198,7 @@ fun IntlCard(s: UiState, vm: MainViewModel) {
                 )
                 Spacer(Modifier.width(8.dp))
                 if (s.intlBusy) CircularProgressIndicator()
-                else Button(onClick = vm::searchStations, enabled = s.online && s.intlQuery.trim().length >= 2) { Text("Caută") }
+                else Button(onClick = vm::searchStations, enabled = s.online && s.intlQuery.trim().length >= 2) { Text(stringResource(R.string.search)) }
             }
             s.intlError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             s.intlStations.take(8).forEach { st ->
@@ -189,8 +208,8 @@ fun IntlCard(s: UiState, vm: MainViewModel) {
             }
             s.intlStation?.let { st ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Plecări din ${st.name}", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    TextButton(onClick = vm::clearIntl) { Text("Altă gară") }
+                    Text(stringResource(R.string.intl_departures_from, st.name), fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    TextButton(onClick = vm::clearIntl) { Text(stringResource(R.string.intl_other_station)) }
                 }
             }
             s.intlDepartures.forEach { d ->
@@ -200,19 +219,19 @@ fun IntlCard(s: UiState, vm: MainViewModel) {
                 ) {
                     Column(Modifier.width(64.dp)) {
                         Text(Format.time(d.schedDep), fontWeight = FontWeight.Bold)
-                        if (d.cancelled) Text("anulat", color = Late, style = MaterialTheme.typography.labelSmall)
+                        if (d.cancelled) Text(stringResource(R.string.cancelled), color = Late, style = MaterialTheme.typography.labelSmall)
                         else if (d.realTime) {
                             val m = d.delaySec / 60
-                            Text(if (m >= 1) "+$m min" else "la timp", color = if (m >= 5) Late else OnTime,
+                            Text(if (m >= 1) "+$m min" else stringResource(R.string.on_time_lc), color = if (m >= 5) Late else OnTime,
                                 style = MaterialTheme.typography.labelSmall)
                         }
                     }
                     Column(Modifier.weight(1f)) {
                         Text(d.title, fontWeight = FontWeight.SemiBold)
-                        Text("spre ${d.towards}" + (d.operatorName?.let { " · $it" } ?: ""),
+                        Text(stringResource(R.string.towards, d.towards) + (d.operatorName?.let { " · $it" } ?: ""),
                             style = MaterialTheme.typography.bodySmall)
                     }
-                    TextButton(onClick = { vm.pickDeparture(d) }, enabled = !s.intlBusy) { Text("Aleg") }
+                    TextButton(onClick = { vm.pickDeparture(d) }, enabled = !s.intlBusy) { Text(stringResource(R.string.pick)) }
                 }
             }
             TransitousCredit()
@@ -226,10 +245,10 @@ fun OfficialRow(s: UiState) {
     val o = s.official ?: return
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-            Text("Anunțat oficial (timp real)", style = MaterialTheme.typography.labelMedium,
+            Text(stringResource(R.string.official_title), style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (!o.realTime) {
-                Text("Pentru trenul ăsta nu există date în timp real; urmez GPS-ul.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.official_none), style = MaterialTheme.typography.bodySmall)
             } else {
                 val d = o.nextDelaySec
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -239,11 +258,11 @@ fun OfficialRow(s: UiState) {
                         color = when { d == null -> Color.Unspecified; d >= 600 -> Late; d >= 120 -> Warn; else -> OnTime },
                         modifier = Modifier.weight(1f),
                     )
-                    o.destEstEpoch?.let { Text("sosire anunțată ${Format.time(it)}", style = MaterialTheme.typography.bodyMedium) }
+                    o.destEstEpoch?.let { Text(stringResource(R.string.official_arrival, Format.time(it)), style = MaterialTheme.typography.bodyMedium) }
                 }
-                if (o.destCancelled) Text("Oprirea la destinație apare ANULATĂ.", color = Late, fontWeight = FontWeight.Bold)
+                if (o.destCancelled) Text(stringResource(R.string.official_cancelled), color = Late, fontWeight = FontWeight.Bold)
                 val ago = ((System.currentTimeMillis() - o.fetchedAtMs) / 60_000).coerceAtLeast(0)
-                Text(if (ago < 1) "actualizat acum" else "actualizat acum $ago min", style = MaterialTheme.typography.labelSmall)
+                Text(if (ago < 1) stringResource(R.string.updated_now) else stringResource(R.string.updated_ago, ago.toInt()), style = MaterialTheme.typography.labelSmall)
             }
             TransitousCredit()
         }
@@ -264,22 +283,22 @@ fun HistoryScreen(s: UiState, vm: MainViewModel) {
     ) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Istoricul călătoriilor", style = MaterialTheme.typography.headlineSmall,
+                Text(stringResource(R.string.history_title), style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                TextButton(onClick = vm::closeHistory) { Text("Înapoi") }
+                TextButton(onClick = vm::closeHistory) { Text(stringResource(R.string.back)) }
             }
         }
         item {
             Card(Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(14.dp)) {
-                    Stat("Călătorii", "${totals.trips}", Modifier.weight(1f))
-                    Stat("Km", "${totals.km.roundToInt()}", Modifier.weight(1f))
-                    Stat("Întârziere medie", totals.avgArrivalDelayMin?.let { Format.delay((it * 60).roundToInt()) } ?: "—", Modifier.weight(1f))
+                    Stat(stringResource(R.string.stat_trips), "${totals.trips}", Modifier.weight(1f))
+                    Stat(stringResource(R.string.stat_km), "${totals.km.roundToInt()}", Modifier.weight(1f))
+                    Stat(stringResource(R.string.stat_avg_delay), totals.avgArrivalDelayMin?.let { Format.delay((it * 60).roundToInt()) } ?: "—", Modifier.weight(1f))
                 }
             }
         }
         if (perTrain.isNotEmpty()) {
-            item { Text("Întârziere medie la sosire, pe tren", style = MaterialTheme.typography.titleSmall) }
+            item { Text(stringResource(R.string.history_per_train), style = MaterialTheme.typography.titleSmall) }
             items(perTrain) { (title, n, avg) ->
                 Row {
                     Text(title, Modifier.weight(1f))
@@ -289,7 +308,7 @@ fun HistoryScreen(s: UiState, vm: MainViewModel) {
             item { HorizontalDivider() }
         }
         if (s.history.isEmpty()) item {
-            Text("Încă nicio călătorie salvată. Se salvează automat când oprești urmărirea.",
+            Text(stringResource(R.string.history_empty),
                 style = MaterialTheme.typography.bodyMedium)
         }
         items(s.history) { r ->
@@ -299,8 +318,7 @@ fun HistoryScreen(s: UiState, vm: MainViewModel) {
                     Text("${r.title} · $d", fontWeight = FontWeight.Bold)
                     Text("${r.from} → ${r.to}")
                     Text(
-                        "${r.distanceKm.roundToInt()} km · max ${r.maxSpeedKmh} km/h · " +
-                            "sosire ${Format.delay(r.finalDelaySec)} · medie ${Format.delay(r.avgDelaySec)}",
+                        stringResource(R.string.history_line, r.distanceKm.roundToInt(), r.maxSpeedKmh, Format.delay(r.finalDelaySec), Format.delay(r.avgDelaySec)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -308,7 +326,7 @@ fun HistoryScreen(s: UiState, vm: MainViewModel) {
             }
         }
         if (s.history.isNotEmpty()) item {
-            TextButton(onClick = vm::clearHistory) { Text("Șterge tot istoricul") }
+            TextButton(onClick = vm::clearHistory) { Text(stringResource(R.string.history_clear)) }
         }
     }
 }

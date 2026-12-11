@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Trenul curent: stația următoare, întârzierea și sosirea</string>
+
+    <!-- common -->
+    <string name="stop">Oprește</string>
+    <string name="cancel">Anulează</string>
+    <string name="back">Înapoi</string>
+    <string name="search">Caută</string>
+    <string name="retry">Reîncearcă</string>
+    <string name="fix">Rezolvă</string>
+    <string name="on_time">La timp</string>
+    <string name="on_time_lc">la timp</string>
+    <string name="off">Oprită</string>
+    <string name="n_min">%1$d min</string>
+    <string name="now">acum</string>
+    <string name="in_dist">în %1$s</string>
+    <string name="error_generic">eroare</string>
+
+    <!-- setup -->
+    <string name="history">Istoric</string>
+    <string name="which_train">În ce tren ești?</string>
+    <string name="train_number_hint">Numărul trenului (ex. 1836)</string>
+    <string name="refresh_timetable">Actualizează mersul trenurilor</string>
+    <string name="offline_saved">Fără internet — folosesc datele salvate pe telefon.</string>
+    <string name="credits">Date: mersul oficial al trenurilor (data.gov.ro), hărți © OpenStreetMap / OpenFreeMap / OpenRailwayMap, vreme Open-Meteo, rute auto OSRM, adrese Photon.</string>
+    <string name="train_card_departure">Plecare %1$s · %2$s · %3$d opriri</string>
+    <string name="not_running">Atenție: după calendarul oficial, trenul nu circulă în această zi.</string>
+    <string name="get_off_at">Cobor la: %1$s</string>
+    <string name="start_tracking">Pornește urmărirea</string>
+    <string name="car_trip_button">🚗 Călătorie cu mașina</string>
+
+    <!-- tracking -->
+    <string name="share">Trimite</string>
+    <string name="status_waiting_gps">Aștept GPS… (estimez după orar)</string>
+    <string name="status_before">Înainte de plecare</string>
+    <string name="status_running">În mers</string>
+    <string name="status_at_station">Staționează</string>
+    <string name="status_arrived">Ai ajuns</string>
+    <string name="status_off_route">Ești la %1$s de traseu</string>
+    <string name="status_battery">economie baterie (GPS la %1$d s)</string>
+    <string name="status_background">în fundal ✓</string>
+    <string name="status_online">online</string>
+    <string name="status_offline">fără semnal</string>
+    <string name="status_map_error">hartă offline: eroare</string>
+    <string name="status_map_done">hartă offline ✓</string>
+    <string name="status_map_progress">hartă offline %1$d/%2$d</string>
+    <string name="speed">Viteză</string>
+    <string name="delay">Întârziere</string>
+    <string name="next_stop">Stația următoare</string>
+    <string name="arrived_dest">Ai ajuns la destinație</string>
+    <string name="next_stop_line">%1$s · oficial %2$s · estimat %3$s</string>
+    <string name="arrival_at">Sosire la %1$s</string>
+    <string name="official">Oficial</string>
+    <string name="estimated">Estimat</string>
+    <string name="remaining">Mai ai %1$s · %2$s</string>
+    <string name="weather">Vremea</string>
+    <string name="weather_here_now">Aici, acum</string>
+    <string name="weather_dest_now">%1$s, acum</string>
+    <string name="weather_dest_arrival">%1$s, la sosire (%2$s)</string>
+    <string name="feels_like">resimțit %1$s</string>
+    <string name="no_data">fără date</string>
+    <string name="updated_at">actualizat %1$s</string>
+    <string name="all_stops">Toate stațiile</string>
+
+    <!-- map -->
+    <string name="map_follow">◎ Urmărește</string>
+    <string name="map_hide_rail">Ascunde linii CF</string>
+    <string name="map_show_rail">Arată linii CF</string>
+
+    <!-- settings -->
+    <string name="settings">Setări</string>
+    <string name="set_alarm">Alarmă de coborâre</string>
+    <string name="set_delay_alert">Alertă când întârzierea ajunge la</string>
+    <string name="set_delay_then">Apoi te anunț la fiecare +5 minute în plus.</string>
+    <string name="set_battery">Economie baterie</string>
+    <string name="set_battery_desc">GPS mai rar (la 15 s) pe porțiunile lungi, departe de stații.</string>
+    <string name="set_theme">Aspect</string>
+    <string name="theme_system">Ca telefonul</string>
+    <string name="theme_light">Luminos</string>
+    <string name="theme_dark">Întunecat</string>
+    <string name="set_language">Limba</string>
+    <string name="lang_system">Ca telefonul</string>
+    <string name="set_contact">Anunță un contact când ajung</string>
+    <string name="contact_none">Niciun contact ales.</string>
+    <string name="contact_pick">Alege din agendă</string>
+    <string name="contact_change">Schimbă</string>
+    <string name="contact_remove">Șterge</string>
+    <string name="send_via">Trimit prin</string>
+    <string name="via_whatsapp">WhatsApp (1 atingere)</string>
+    <string name="via_sms">SMS (automat)</string>
+    <string name="via_whatsapp_desc">O notificare deschide WhatsApp cu mesajul deja scris; tu doar apeși Trimite. WhatsApp nu permite aplicațiilor să trimită mesaje singure.</string>
+    <string name="via_sms_desc">Aplicația trimite singură SMS-ul (cost SMS obișnuit, după abonament).</string>
+    <string name="sms_permission_missing">Fără permisiunea de a trimite SMS: folosesc WhatsApp în schimb.</string>
+    <string name="grant">Permite</string>
+    <string name="set_train_auto">Tren: mesaj la plecarea din penultima stație</string>
+    <string name="set_train_auto_desc">Cu timpul rămas până la sosire și ora estimată a sosirii.</string>
+    <string name="set_car_min">Mașină: cu cât timp înainte de sosire trimit mesajul</string>
+
+    <!-- system warnings -->
+    <string name="warn_location">Fără acces la locație: arăt doar estimarea după orar.</string>
+    <string name="warn_notif">Notificările sunt oprite: nu vei primi alarma de coborâre.</string>
+    <string name="warn_live">Notificările live sunt oprite: trenul nu apare în Now Bar / pe ecranul blocat.</string>
+    <string name="warn_battery">Samsung poate opri aplicația în fundal. Permite rularea fără restricții de baterie.</string>
+
+    <!-- connection -->
+    <string name="conn_title">Legătură în %1$s</string>
+    <string name="conn_ok">Prinzi legătura</string>
+    <string name="conn_tight">Legătură strânsă</string>
+    <string name="conn_missed">Probabil pierzi legătura</string>
+    <string name="conn_departs">%1$s pleacă din %2$s la %3$s</string>
+    <string name="conn_margin">Rezervă: %1$d min (sosești ~%2$s)</string>
+    <string name="conn_late">Ajungi cu %1$d min după plecarea ei</string>
+    <string name="conn_clear">Șterge legătura</string>
+    <string name="conn_prompt">Schimbi trenul în %1$s? Scrie numărul trenului următor și îți spun dacă îl prinzi.</string>
+    <string name="conn_field">Tren de legătură</string>
+    <string name="conn_check">Verifică</string>
+    <string name="conn_err_no_stop">%1$s nu oprește în %2$s.</string>
+    <string name="conn_err_no_dep">%1$s nu pleacă din %2$s după sosirea ta.</string>
+    <string name="conn_err_not_found">Trenul %1$s nu apare în mersul oficial.</string>
+
+    <!-- out of the window -->
+    <string name="window_title">Ce se vede pe geam</string>
+    <string name="window_nothing">Nimic notabil mai departe pe traseu.</string>
+    <string name="side_left">stânga</string>
+    <string name="side_right">dreapta</string>
+    <string name="window_line">%1$s · pe %2$s · la %3$s de linie</string>
+    <string name="osm_credit">Date © OpenStreetMap</string>
+    <string name="pois_offline">Se descarcă când ai internet.</string>
+    <string name="pois_loading">Caut locuri de văzut pe traseu… (1–2 minute)</string>
+    <string name="pois_failed">Nu am putut descărca locurile de pe traseu (%1$s).</string>
+    <string name="poi_castle">castel</string>
+    <string name="poi_fortress">cetate</string>
+    <string name="poi_ruins">ruine</string>
+    <string name="poi_monastery">mănăstire</string>
+    <string name="poi_cathedral">catedrală</string>
+    <string name="poi_archaeo">sit arheologic</string>
+    <string name="poi_peak">vârf</string>
+    <string name="poi_reservoir">lac de acumulare</string>
+    <string name="poi_lake">lac</string>
+    <string name="poi_viewpoint">punct de belvedere</string>
+    <string name="poi_attraction">atracție</string>
+
+    <!-- international / real time -->
+    <string name="intl_credit">Date: Transitous și sursele lui</string>
+    <string name="intl_title">Tren internațional sau din alt operator</string>
+    <string name="intl_disabled">Dezactivat: lipsește contactul pentru Transitous (vezi README, „transitous.contact”).</string>
+    <string name="intl_help">Scrie gara în care te-ai urcat, apoi alege trenul din plecări.</string>
+    <string name="intl_field">Gara de plecare (ex. Budapest-Keleti)</string>
+    <string name="intl_departures_from">Plecări din %1$s</string>
+    <string name="intl_other_station">Altă gară</string>
+    <string name="intl_no_station">Nicio gară găsită pentru „%1$s”.</string>
+    <string name="intl_no_trains">Niciun tren din %1$s în perioada asta.</string>
+    <string name="cancelled">anulat</string>
+    <string name="towards">spre %1$s</string>
+    <string name="pick">Aleg</string>
+    <string name="official_title">Anunțat oficial (timp real)</string>
+    <string name="official_none">Pentru trenul ăsta nu există date în timp real; urmez GPS-ul.</string>
+    <string name="official_arrival">sosire anunțată %1$s</string>
+    <string name="official_cancelled">Oprirea la destinație apare ANULATĂ.</string>
+    <string name="updated_now">actualizat acum</string>
+    <string name="updated_ago">actualizat acum %1$d min</string>
+    <string name="transitous_disabled">Transitous nu e configurat (lipsește contactul).</string>
+
+    <!-- history -->
+    <string name="history_title">Istoricul călătoriilor</string>
+    <string name="stat_trips">Călătorii</string>
+    <string name="stat_km">Km</string>
+    <string name="stat_avg_delay">Întârziere medie</string>
+    <string name="history_per_train">Întârziere medie la sosire, pe tren</string>
+    <string name="history_empty">Încă nicio călătorie salvată. Se salvează automat când oprești urmărirea.</string>
+    <string name="history_line">%1$d km · max %2$d km/h · sosire %3$s · medie %4$s</string>
+    <string name="history_clear">Șterge tot istoricul</string>
+
+    <!-- timetable data -->
+    <string name="data_none">Mersul trenurilor nu e descărcat încă</string>
+    <string name="data_info">Mers oficial: %1$d trenuri, %2$d fișiere · actualizat %3$s</string>
+    <string name="starting">Pornesc…</string>
+    <string name="data_failed">Nu am putut descărca mersul trenurilor: %1$s</string>
+    <string name="download_first">Descarcă întâi mersul trenurilor.</string>
+    <string name="train_not_found">Trenul %1$s nu apare în mersul oficial (operatori din România).</string>
+    <string name="tt_searching">Caut mersul trenurilor pe data.gov.ro…</string>
+    <string name="tt_no_files">Nu am găsit fișiere de mers al trenurilor pe data.gov.ro</string>
+    <string name="tt_downloading">Descarc %1$d/%2$d: %3$s%4$s</string>
+    <string name="tt_indexing">Indexez %1$d/%2$d: %3$s</string>
+    <string name="tt_done">Gata: %1$d trenuri</string>
+
+    <!-- notifications -->
+    <string name="ch_trip">Călătoria curentă</string>
+    <string name="ch_trip_desc">Stația următoare, întârzierea și sosirea, actualizate continuu</string>
+    <string name="ch_alarm">Alarmă de coborâre</string>
+    <string name="ch_alarm_desc">Te trezește înainte de stația unde cobori</string>
+    <string name="ch_alerts">Alerte</string>
+    <string name="ch_alerts_desc">Întârziere în creștere, legătură strânsă, mesaj pregătit pentru contact</string>
+    <string name="notif_starting">Pornesc urmărirea…</string>
+    <string name="notif_arrived">Ai ajuns: %1$s</string>
+    <string name="notif_eta_official">%1$s (oficial %2$s)</string>
+    <string name="notif_arrival">Sosire %1$s: %2$s</string>
+    <string name="notif_dest_weather">La destinație acum: %1$s</string>
+    <string name="notif_official_delay">Întârziere anunțată oficial: %1$s</string>
+    <string name="notif_conn">Legătura %1$s pleacă %2$s: </string>
+    <string name="notif_conn_spare">rezervă %1$d min</string>
+    <string name="notif_conn_lost">pierdută cu %1$d min</string>
+    <string name="share_arrival">Trimite sosirea</string>
+    <string name="notif_wake_title">Pregătește-te să cobori: %1$s</string>
+    <string name="notif_wake_text">În ~%1$d min · %2$s · sosire %3$s</string>
+    <string name="got_it">Am înțeles</string>
+    <string name="notif_delay_title">%1$s: întârziere +%2$d min</string>
+    <string name="notif_delay_text">Sosire estimată %1$s: %2$s (oficial %3$s)</string>
+    <string name="notif_conn_missed">Probabil pierzi legătura %1$s</string>
+    <string name="notif_conn_tight">Legătura %1$s devine strânsă</string>
+    <string name="notif_conn_text">Sosești în %1$s ~%2$s, %3$s pleacă la %4$s</string>
+    <string name="notif_conn_text_spare">(rezervă %1$d min)</string>
+    <string name="notif_conn_text_late">(cu %1$d min înainte)</string>
+
+    <!-- sharing and the contact message -->
+    <string name="share_arrived">Am ajuns la %1$s cu %2$s.</string>
+    <string name="share_on_train">Sunt în %1$s spre %2$s.</string>
+    <string name="share_eta">Ajung estimat la %1$s</string>
+    <string name="share_late">(întârziere %1$s, oficial %2$s)</string>
+    <string name="share_left">Mai am %1$s.</string>
+    <string name="share_next">Urmează %1$s.</string>
+    <string name="share_position">Poziție:</string>
+    <string name="share_chooser">Trimite ora sosirii</string>
+    <string name="msg_train">Am plecat din %1$s cu %2$s. Ajung la %3$s pe la %4$s (în aproximativ %5$s).</string>
+    <string name="msg_train_late">Trenul are întârziere %1$s.</string>
+    <string name="msg_car">Sunt pe drum cu mașina spre %1$s. Ajung pe la %2$s (în aproximativ %3$s, mai am %4$s).</string>
+    <string name="contact_sms_sent">SMS trimis către %1$s</string>
+    <string name="contact_sms_failed">SMS-ul nu a putut fi trimis.</string>
+    <string name="contact_whatsapp_ready">Atinge ca să trimiți pe WhatsApp către %1$s</string>
+    <string name="contact_open_whatsapp">Deschide WhatsApp</string>
+
+    <!-- widget -->
+    <string name="widget_none">Niciun tren urmărit</string>
+    <string name="widget_tap">Atinge ca să alegi trenul</string>
+    <string name="widget_next">Urmează %1$s · %2$s · %3$s</string>
+    <string name="widget_arrival">Sosire %1$s (oficial %2$s)%3$s</string>
+
+    <!-- weather -->
+    <string name="w_clear">Senin</string>
+    <string name="w_mainly_clear">Predominant senin</string>
+    <string name="w_partly">Parțial noros</string>
+    <string name="w_overcast">Înnorat</string>
+    <string name="w_fog">Ceață</string>
+    <string name="w_drizzle">Burniță</string>
+    <string name="w_fz_drizzle">Burniță înghețată</string>
+    <string name="w_light_rain">Ploaie slabă</string>
+    <string name="w_rain">Ploaie</string>
+    <string name="w_heavy_rain">Ploaie puternică</string>
+    <string name="w_fz_rain">Ploaie înghețată</string>
+    <string name="w_light_snow">Ninsoare slabă</string>
+    <string name="w_snow">Ninsoare</string>
+    <string name="w_heavy_snow">Ninsoare abundentă</string>
+    <string name="w_snow_grains">Grăunțe de zăpadă</string>
+    <string name="w_showers">Averse</string>
+    <string name="w_heavy_showers">Averse puternice</string>
+    <string name="w_snow_showers">Averse de ninsoare</string>
+    <string name="w_storm">Furtună</string>
+    <string name="w_storm_hail">Furtună cu grindină</string>
+
+    <!-- car trip -->
+    <string name="car_title">Călătorie cu mașina</string>
+    <string name="car_where">Unde mergi?</string>
+    <string name="car_dest_field">Adresă sau loc</string>
+    <string name="car_no_results">Nu am găsit nimic pentru „%1$s”.</string>
+    <string name="car_start">Pornește călătoria</string>
+    <string name="car_change_dest">Altă destinație</string>
+    <string name="car_contact_info">Mesaj către %1$s cu %2$d min înainte de sosire, prin %3$s.</string>
+    <string name="car_no_contact">Niciun contact ales: alege unul în Setări ca să-ți anunț sosirea.</string>
+    <string name="car_arrival">Sosire</string>
+    <string name="car_left">Rămas</string>
+    <string name="car_waiting_gps">Aștept GPS…</string>
+    <string name="car_no_route">Încă fără rută rutieră (fără internet?): estimez după distanța în linie dreaptă.</string>
+    <string name="car_traffic_note">Timpii vin din rutarea OpenStreetMap (OSRM), fără trafic în timp real, și se corectează pe drum.</string>
+    <string name="car_sent_sms">SMS trimis ✓</string>
+    <string name="car_sent_whatsapp">Mesaj WhatsApp pregătit: atinge notificarea ✓</string>
+    <string name="car_send_failed">Mesajul nu a putut fi pregătit (verifică numărul contactului).</string>
+    <string name="car_send_now">Trimite acum</string>
+    <string name="car_arrived">Ai ajuns: %1$s</string>
+    <string name="car_notif_title">%1$s · sosire %2$s</string>
+    <string name="car_notif_waiting">Spre %1$s · aștept GPS…</string>
+    <string name="car_credit">Adrese © OpenStreetMap (Photon), rută OSRM</string>
+</resources>

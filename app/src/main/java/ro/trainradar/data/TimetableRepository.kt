@@ -1,6 +1,8 @@
 package ro.trainradar.data
 
 import android.content.Context
+import ro.trainradar.L
+import ro.trainradar.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -46,7 +48,7 @@ class TimetableRepository(private val context: Context) {
 
     /** Downloads timetables valid now and next year, then rebuilds the index. */
     suspend fun refresh(progress: (String) -> Unit) = withContext(Dispatchers.IO) {
-        progress("Caut mersul trenurilor pe data.gov.ro…")
+        progress(L.s(R.string.tt_searching))
         val res = Http.getString(CKAN_SEARCH)
         val root = json.parseToJsonElement(res).jsonObject
         val packages = root["result"]!!.jsonObject["results"]!!.jsonArray
@@ -58,7 +60,7 @@ class TimetableRepository(private val context: Context) {
             }
         }.filter { url -> url.endsWith(".xml", true) && wantedYears.any { url.contains(it) } }
             .distinct()
-        if (urls.isEmpty()) error("Nu am găsit fișiere de mers al trenurilor pe data.gov.ro")
+        if (urls.isEmpty()) error(L.s(R.string.tt_no_files))
 
         val keep = HashSet<String>()
         urls.forEachIndexed { i, url ->
@@ -68,14 +70,14 @@ class TimetableRepository(private val context: Context) {
             if (!f.exists() || f.length() == 0L) {
                 Http.download(url, f) { done, total ->
                     val pct = if (total > 0) " ${done * 100 / total}%" else ""
-                    progress("Descarc ${i + 1}/${urls.size}: ${operatorFromFile(name)}$pct")
+                    progress(L.s(R.string.tt_downloading, i + 1, urls.size, operatorFromFile(name), pct))
                 }
             }
         }
         dir.listFiles()?.filter { it.name.endsWith(".xml") && it.name !in keep }?.forEach { it.delete() }
 
         val files = keep.sorted().mapIndexed { i, name ->
-            progress("Indexez ${i + 1}/${keep.size}: ${operatorFromFile(name)}")
+            progress(L.s(R.string.tt_indexing, i + 1, keep.size, operatorFromFile(name)))
             val info = File(dir, name).inputStream().buffered().use { TimetableParser.scan(it) }
             IndexedFile(name, operatorFromFile(name), info.validFrom, info.validTo, info.numbers.sorted())
         }.filter { it.numbers.isNotEmpty() }
@@ -83,7 +85,7 @@ class TimetableRepository(private val context: Context) {
         indexFile.writeText(json.encodeToString(Index.serializer(), idx))
         index = idx
         cacheDir.listFiles()?.forEach { it.delete() }
-        progress("Gata: ${files.sumOf { it.numbers.size }} trenuri")
+        progress(L.s(R.string.tt_done, files.sumOf { it.numbers.size }))
     }
 
     /**

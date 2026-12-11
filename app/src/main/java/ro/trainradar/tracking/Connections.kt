@@ -52,7 +52,7 @@ object Connections {
         val idx = conn.points.indices.firstOrNull { i ->
             i < conn.points.lastIndex && conn.points[i].stop &&
                 (conn.points[i].code == dest.code || sameStation(conn.points[i].name, dest.name))
-        } ?: return Result.failure(IllegalArgumentException("${conn.title} nu oprește în ${dest.name}."))
+        } ?: return Result.failure(IllegalArgumentException(ro.trainradar.L.s(ro.trainradar.R.string.conn_err_no_stop, conn.title, dest.name)))
         val p = conn.points[idx]
         val candidates = connDates
             .filter { conn.runsOn(it) || conn.calendars.isEmpty() }
@@ -60,7 +60,7 @@ object Connections {
             .filter { it >= myArr - 30 * 60 }
             .sorted()
         val dep = candidates.firstOrNull()
-            ?: return Result.failure(IllegalArgumentException("${conn.title} nu pleacă din ${p.name} după sosirea ta."))
+            ?: return Result.failure(IllegalArgumentException(ro.trainradar.L.s(ro.trainradar.R.string.conn_err_no_dep, conn.title, p.name)))
         return Result.success(Connection(conn.number, conn.title, p.name, dep))
     }
 
@@ -70,7 +70,7 @@ object Connections {
         val arrDate = java.time.Instant.ofEpochSecond(serviceEpochSec(myDate, my.points[destIndex].arr))
             .atZone(ro.trainradar.model.RO_ZONE).toLocalDate()
         val conn = repo.find(number, arrDate)
-            ?: return Result.failure(IllegalArgumentException("Trenul $number nu apare în mersul oficial."))
+            ?: return Result.failure(IllegalArgumentException(ro.trainradar.L.s(ro.trainradar.R.string.conn_err_not_found, number)))
         return match(my, myDate, destIndex, conn, listOf(arrDate.minusDays(1), arrDate, arrDate.plusDays(1)))
     }
 }

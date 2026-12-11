@@ -27,7 +27,7 @@ object Format {
 
     fun delay(sec: Int?): String = when {
         sec == null -> "—"
-        abs(sec) < 60 -> "La timp"
+        abs(sec) < 60 -> L.s(R.string.on_time)
         sec > 0 -> "+${(sec / 60.0).roundToInt()} min"
         else -> "−${(-sec / 60.0).roundToInt()} min"
     }

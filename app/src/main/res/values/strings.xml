@@ -1,5 +1,287 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- English (default). Romanian is in values-ro. -->
 <resources>
-    <string name="app_name">Train Radar</string>
-    <string name="widget_description">Trenul curent: stația următoare, întârzierea și sosirea</string>
+    <string name="app_name" translatable="false">Train Radar</string>
+    <string name="widget_description">Current train: next stop, delay and arrival</string>
+
+    <!-- common -->
+    <string name="stop">Stop</string>
+    <string name="cancel">Cancel</string>
+    <string name="back">Back</string>
+    <string name="search">Search</string>
+    <string name="retry">Retry</string>
+    <string name="fix">Fix</string>
+    <string name="on_time">On time</string>
+    <string name="on_time_lc">on time</string>
+    <string name="off">Off</string>
+    <string name="n_min">%1$d min</string>
+    <string name="now">now</string>
+    <string name="in_dist">in %1$s</string>
+    <string name="error_generic">error</string>
+
+    <!-- setup -->
+    <string name="history">History</string>
+    <string name="which_train">Which train are you on?</string>
+    <string name="train_number_hint">Train number (e.g. 1836)</string>
+    <string name="refresh_timetable">Update the timetable</string>
+    <string name="offline_saved">No internet — using the data saved on the phone.</string>
+    <string name="credits">Data: official timetable (data.gov.ro), maps © OpenStreetMap / OpenFreeMap / OpenRailwayMap, weather Open-Meteo, car routes OSRM, addresses Photon.</string>
+    <string name="train_card_departure">Departs %1$s · %2$s · %3$d stops</string>
+    <string name="not_running">Warning: according to the official calendar, this train does not run on this day.</string>
+    <string name="get_off_at">Getting off at: %1$s</string>
+    <string name="start_tracking">Start tracking</string>
+    <string name="car_trip_button">🚗 Car trip</string>
+
+    <!-- tracking -->
+    <string name="share">Share</string>
+    <string name="status_waiting_gps">Waiting for GPS… (estimating from the timetable)</string>
+    <string name="status_before">Before departure</string>
+    <string name="status_running">Moving</string>
+    <string name="status_at_station">Stopped at a station</string>
+    <string name="status_arrived">You have arrived</string>
+    <string name="status_off_route">You are %1$s from the route</string>
+    <string name="status_battery">battery saver (GPS every %1$d s)</string>
+    <string name="status_background">in background ✓</string>
+    <string name="status_online">online</string>
+    <string name="status_offline">no signal</string>
+    <string name="status_map_error">offline map: error</string>
+    <string name="status_map_done">offline map ✓</string>
+    <string name="status_map_progress">offline map %1$d/%2$d</string>
+    <string name="speed">Speed</string>
+    <string name="delay">Delay</string>
+    <string name="next_stop">Next stop</string>
+    <string name="arrived_dest">You have reached your destination</string>
+    <string name="next_stop_line">%1$s · official %2$s · estimated %3$s</string>
+    <string name="arrival_at">Arrival at %1$s</string>
+    <string name="official">Official</string>
+    <string name="estimated">Estimated</string>
+    <string name="remaining">%1$s left · %2$s</string>
+    <string name="weather">Weather</string>
+    <string name="weather_here_now">Here, now</string>
+    <string name="weather_dest_now">%1$s, now</string>
+    <string name="weather_dest_arrival">%1$s, on arrival (%2$s)</string>
+    <string name="feels_like">feels like %1$s</string>
+    <string name="no_data">no data</string>
+    <string name="updated_at">updated %1$s</string>
+    <string name="all_stops">All stops</string>
+
+    <!-- map -->
+    <string name="map_follow">◎ Follow</string>
+    <string name="map_hide_rail">Hide rail lines</string>
+    <string name="map_show_rail">Show rail lines</string>
+
+    <!-- settings -->
+    <string name="settings">Settings</string>
+    <string name="set_alarm">Wake-up alarm before my stop</string>
+    <string name="set_delay_alert">Alert when the delay reaches</string>
+    <string name="set_delay_then">Then again for every extra 5 minutes.</string>
+    <string name="set_battery">Battery saver</string>
+    <string name="set_battery_desc">Slower GPS (every 15 s) on long stretches, far from stations.</string>
+    <string name="set_theme">Appearance</string>
+    <string name="theme_system">As phone</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="set_language">Language</string>
+    <string name="lang_system">As phone</string>
+    <string name="lang_ro" translatable="false">Română</string>
+    <string name="lang_en" translatable="false">English</string>
+    <string name="set_contact">Tell a contact when I arrive</string>
+    <string name="contact_none">No contact chosen.</string>
+    <string name="contact_pick">Choose from contacts</string>
+    <string name="contact_change">Change</string>
+    <string name="contact_remove">Remove</string>
+    <string name="send_via">Send by</string>
+    <string name="via_whatsapp">WhatsApp (1 tap)</string>
+    <string name="via_sms">SMS (automatic)</string>
+    <string name="via_whatsapp_desc">A notification opens WhatsApp with the message already written; you just press Send. WhatsApp does not let apps send messages by themselves.</string>
+    <string name="via_sms_desc">The app sends the SMS by itself (normal SMS charges apply).</string>
+    <string name="sms_permission_missing">No permission to send SMS: WhatsApp will be used instead.</string>
+    <string name="grant">Allow</string>
+    <string name="set_train_auto">Train: message when it leaves the stop before mine</string>
+    <string name="set_train_auto_desc">With the time left until arrival and the estimated arrival time.</string>
+    <string name="set_car_min">Car: how long before arrival to send the message</string>
+
+    <!-- system warnings -->
+    <string name="warn_location">No location access: showing only the timetable estimate.</string>
+    <string name="warn_notif">Notifications are off: you will not get the wake-up alarm.</string>
+    <string name="warn_live">Live notifications are off: the train will not show in the Now Bar / on the lock screen.</string>
+    <string name="warn_battery">Samsung may stop the app in the background. Allow it to run without battery restrictions.</string>
+
+    <!-- connection -->
+    <string name="conn_title">Connection in %1$s</string>
+    <string name="conn_ok">You will make the connection</string>
+    <string name="conn_tight">Tight connection</string>
+    <string name="conn_missed">You will probably miss the connection</string>
+    <string name="conn_departs">%1$s leaves %2$s at %3$s</string>
+    <string name="conn_margin">Spare time: %1$d min (you arrive ~%2$s)</string>
+    <string name="conn_late">You arrive %1$d min after it leaves</string>
+    <string name="conn_clear">Remove connection</string>
+    <string name="conn_prompt">Changing trains in %1$s? Type the next train\'s number and I will tell you whether you will make it.</string>
+    <string name="conn_field">Connecting train</string>
+    <string name="conn_check">Check</string>
+    <string name="conn_err_no_stop">%1$s does not stop in %2$s.</string>
+    <string name="conn_err_no_dep">%1$s does not leave %2$s after you arrive.</string>
+    <string name="conn_err_not_found">Train %1$s is not in the official timetable.</string>
+
+    <!-- out of the window -->
+    <string name="window_title">Out of the window</string>
+    <string name="window_nothing">Nothing notable further along the route.</string>
+    <string name="side_left">left</string>
+    <string name="side_right">right</string>
+    <string name="window_line">%1$s · on the %2$s · %3$s from the line</string>
+    <string name="osm_credit">Data © OpenStreetMap</string>
+    <string name="pois_offline">Will download when you have internet.</string>
+    <string name="pois_loading">Looking for sights along the route… (1–2 minutes)</string>
+    <string name="pois_failed">Could not download the sights along the route (%1$s).</string>
+    <string name="poi_castle">castle</string>
+    <string name="poi_fortress">fortress</string>
+    <string name="poi_ruins">ruins</string>
+    <string name="poi_monastery">monastery</string>
+    <string name="poi_cathedral">cathedral</string>
+    <string name="poi_archaeo">archaeological site</string>
+    <string name="poi_peak">peak</string>
+    <string name="poi_reservoir">reservoir</string>
+    <string name="poi_lake">lake</string>
+    <string name="poi_viewpoint">viewpoint</string>
+    <string name="poi_attraction">attraction</string>
+
+    <!-- international / real time -->
+    <string name="intl_credit">Data: Transitous and its sources</string>
+    <string name="intl_title">International train or other operator</string>
+    <string name="intl_disabled">Disabled: no contact set for Transitous (see README, \"transitous.contact\").</string>
+    <string name="intl_help">Type the station where you boarded, then pick your train from the departures.</string>
+    <string name="intl_field">Departure station (e.g. Budapest-Keleti)</string>
+    <string name="intl_departures_from">Departures from %1$s</string>
+    <string name="intl_other_station">Other station</string>
+    <string name="intl_no_station">No station found for \"%1$s\".</string>
+    <string name="intl_no_trains">No trains from %1$s in this period.</string>
+    <string name="cancelled">cancelled</string>
+    <string name="towards">to %1$s</string>
+    <string name="pick">Pick</string>
+    <string name="official_title">Officially announced (real time)</string>
+    <string name="official_none">No real-time data for this train; following the GPS.</string>
+    <string name="official_arrival">announced arrival %1$s</string>
+    <string name="official_cancelled">The stop at the destination shows as CANCELLED.</string>
+    <string name="updated_now">updated just now</string>
+    <string name="updated_ago">updated %1$d min ago</string>
+    <string name="transitous_disabled">Transitous is not configured (no contact).</string>
+
+    <!-- history -->
+    <string name="history_title">Trip history</string>
+    <string name="stat_trips">Trips</string>
+    <string name="stat_km">Km</string>
+    <string name="stat_avg_delay">Average delay</string>
+    <string name="history_per_train">Average arrival delay, per train</string>
+    <string name="history_empty">No trips saved yet. They are saved automatically when you stop tracking.</string>
+    <string name="history_line">%1$d km · max %2$d km/h · arrival %3$s · average %4$s</string>
+    <string name="history_clear">Clear all history</string>
+
+    <!-- timetable data -->
+    <string name="data_none">The timetable is not downloaded yet</string>
+    <string name="data_info">Official timetable: %1$d trains, %2$d files · updated %3$s</string>
+    <string name="starting">Starting…</string>
+    <string name="data_failed">Could not download the timetable: %1$s</string>
+    <string name="download_first">Download the timetable first.</string>
+    <string name="train_not_found">Train %1$s is not in the official timetable (Romanian operators).</string>
+    <string name="tt_searching">Looking for the timetable on data.gov.ro…</string>
+    <string name="tt_no_files">No timetable files found on data.gov.ro</string>
+    <string name="tt_downloading">Downloading %1$d/%2$d: %3$s%4$s</string>
+    <string name="tt_indexing">Indexing %1$d/%2$d: %3$s</string>
+    <string name="tt_done">Done: %1$d trains</string>
+
+    <!-- notifications -->
+    <string name="ch_trip">Current trip</string>
+    <string name="ch_trip_desc">Next stop, delay and arrival, always up to date</string>
+    <string name="ch_alarm">Wake-up alarm</string>
+    <string name="ch_alarm_desc">Wakes you up before your stop</string>
+    <string name="ch_alerts">Alerts</string>
+    <string name="ch_alerts_desc">Growing delay, tight connection, message ready for your contact</string>
+    <string name="notif_starting">Starting tracking…</string>
+    <string name="notif_arrived">Arrived: %1$s</string>
+    <string name="notif_eta_official">%1$s (official %2$s)</string>
+    <string name="notif_arrival">Arrival %1$s: %2$s</string>
+    <string name="notif_dest_weather">At the destination now: %1$s</string>
+    <string name="notif_official_delay">Officially announced delay: %1$s</string>
+    <string name="notif_conn">Connection %1$s leaves %2$s: </string>
+    <string name="notif_conn_spare">%1$d min spare</string>
+    <string name="notif_conn_lost">missed by %1$d min</string>
+    <string name="share_arrival">Send arrival</string>
+    <string name="notif_wake_title">Get ready to get off: %1$s</string>
+    <string name="notif_wake_text">In ~%1$d min · %2$s · arrival %3$s</string>
+    <string name="got_it">Got it</string>
+    <string name="notif_delay_title">%1$s: delay +%2$d min</string>
+    <string name="notif_delay_text">Estimated arrival %1$s: %2$s (official %3$s)</string>
+    <string name="notif_conn_missed">You will probably miss connection %1$s</string>
+    <string name="notif_conn_tight">Connection %1$s is getting tight</string>
+    <string name="notif_conn_text">You arrive in %1$s ~%2$s, %3$s leaves at %4$s</string>
+    <string name="notif_conn_text_spare">(%1$d min spare)</string>
+    <string name="notif_conn_text_late">(it leaves %1$d min before you arrive)</string>
+
+    <!-- sharing and the contact message -->
+    <string name="share_arrived">I have arrived in %1$s on %2$s.</string>
+    <string name="share_on_train">I am on %1$s to %2$s.</string>
+    <string name="share_eta">Estimated arrival %1$s</string>
+    <string name="share_late">(delay %1$s, scheduled %2$s)</string>
+    <string name="share_left">%1$s to go.</string>
+    <string name="share_next">Next stop: %1$s.</string>
+    <string name="share_position">Position:</string>
+    <string name="share_chooser">Send arrival time</string>
+    <string name="msg_train">I have left %1$s on %2$s. I will be in %3$s around %4$s (in about %5$s).</string>
+    <string name="msg_train_late">The train is running %1$s late.</string>
+    <string name="msg_car">On my way by car to %1$s. I will arrive around %2$s (in about %3$s, %4$s to go).</string>
+    <string name="contact_sms_sent">SMS sent to %1$s</string>
+    <string name="contact_sms_failed">The SMS could not be sent.</string>
+    <string name="contact_whatsapp_ready">Tap to send to %1$s on WhatsApp</string>
+    <string name="contact_open_whatsapp">Open WhatsApp</string>
+
+    <!-- widget -->
+    <string name="widget_none">No train followed</string>
+    <string name="widget_tap">Tap to choose a train</string>
+    <string name="widget_next">Next: %1$s · %2$s · %3$s</string>
+    <string name="widget_arrival">Arrival %1$s (official %2$s)%3$s</string>
+
+    <!-- weather -->
+    <string name="w_clear">Clear</string>
+    <string name="w_mainly_clear">Mainly clear</string>
+    <string name="w_partly">Partly cloudy</string>
+    <string name="w_overcast">Overcast</string>
+    <string name="w_fog">Fog</string>
+    <string name="w_drizzle">Drizzle</string>
+    <string name="w_fz_drizzle">Freezing drizzle</string>
+    <string name="w_light_rain">Light rain</string>
+    <string name="w_rain">Rain</string>
+    <string name="w_heavy_rain">Heavy rain</string>
+    <string name="w_fz_rain">Freezing rain</string>
+    <string name="w_light_snow">Light snow</string>
+    <string name="w_snow">Snow</string>
+    <string name="w_heavy_snow">Heavy snow</string>
+    <string name="w_snow_grains">Snow grains</string>
+    <string name="w_showers">Showers</string>
+    <string name="w_heavy_showers">Heavy showers</string>
+    <string name="w_snow_showers">Snow showers</string>
+    <string name="w_storm">Thunderstorm</string>
+    <string name="w_storm_hail">Thunderstorm with hail</string>
+
+    <!-- car trip -->
+    <string name="car_title">Car trip</string>
+    <string name="car_where">Where are you going?</string>
+    <string name="car_dest_field">Address or place</string>
+    <string name="car_no_results">Nothing found for \"%1$s\".</string>
+    <string name="car_start">Start the trip</string>
+    <string name="car_change_dest">Other destination</string>
+    <string name="car_contact_info">Message to %1$s %2$d min before arrival, by %3$s.</string>
+    <string name="car_no_contact">No contact chosen: pick one in Settings and your arrival will be announced.</string>
+    <string name="car_arrival">Arrival</string>
+    <string name="car_left">Left</string>
+    <string name="car_waiting_gps">Waiting for GPS…</string>
+    <string name="car_no_route">No road route yet (no internet?): estimating from the straight-line distance.</string>
+    <string name="car_traffic_note">Times come from OpenStreetMap routing (OSRM), without live traffic, and are corrected as you drive.</string>
+    <string name="car_sent_sms">SMS sent ✓</string>
+    <string name="car_sent_whatsapp">WhatsApp message ready: tap the notification ✓</string>
+    <string name="car_send_failed">The message could not be prepared (check the contact\'s number).</string>
+    <string name="car_send_now">Send now</string>
+    <string name="car_arrived">You have arrived: %1$s</string>
+    <string name="car_notif_title">%1$s · arrival %2$s</string>
+    <string name="car_notif_waiting">To %1$s · waiting for GPS…</string>
+    <string name="car_credit">Addresses © OpenStreetMap (Photon), route OSRM</string>
 </resources>
