@@ -58,9 +58,12 @@ object History {
 
     @Synchronized
     fun add(c: Context, r: TripRecord) {
-        val all = listOf(r) + load(c)
+        // The newest 500 trips are plenty, and keep the file small to read.
+        val all = (listOf(r) + load(c)).take(MAX_TRIPS)
         file(c).writeText(json.encodeToString(kotlinx.serialization.builtins.ListSerializer(TripRecord.serializer()), all))
     }
+
+    private const val MAX_TRIPS = 500
 
     fun clear(c: Context) {
         file(c).delete()

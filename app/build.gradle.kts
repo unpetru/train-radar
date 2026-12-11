@@ -13,8 +13,8 @@ android {
         applicationId = "ro.trainradar"
         minSdk = 31
         targetSdk = 36
-        versionCode = 6
-        versionName = "0.4.1"
+        versionCode = 7
+        versionName = "0.4.2"
 
         // Contact sent to Transitous with every request (their usage policy). Set it in gradle.properties.
         val contact = (project.findProperty("transitous.contact") as String?).orEmpty()

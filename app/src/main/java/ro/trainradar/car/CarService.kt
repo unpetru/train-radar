@@ -14,6 +14,7 @@ import android.os.IBinder
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -73,22 +74,33 @@ class CarService : Service() {
         }
         CarTracker.update { it.copy(serviceRunning = true) }
         scope.launch {
-            launch {
-                try {
-                    LocationClient(this@CarService).fixes(3_000).collect { onFix(it) }
-                } catch (e: SecurityException) {
-                    Log.w(TAG, "no location permission", e)
-                }
-            }
-            // Clock: the time left changes even when standing still.
+            val location = LocationClient(this@CarService)
+            var gpsJob: Job? = null
+            var interval = 0L
+            // Every 15 s: GPS rate (slower far from arrival, to save battery), the message and the notification,
+            // so the time left keeps moving and the message still goes out when GPS is silent.
             while (isActive) {
-                delay(15_000)
                 val t = CarTracker.state.value ?: break
-                if (t.arrived && System.currentTimeMillis() - (t.arrivedAtMs ?: 0) > AUTO_STOP_MS) {
+                val nowMs = System.currentTimeMillis()
+                if (t.arrived && nowMs - (t.arrivedAtMs ?: nowMs) > AUTO_STOP_MS) {
                     stopTrip()
                     break
                 }
+                val want = CarLogic.gpsIntervalMs(t, nowMs / 1000, AppSettings.get(this@CarService).carNotifyMin)
+                if (want != interval || gpsJob?.isActive != true) {
+                    interval = want
+                    gpsJob?.cancel()
+                    gpsJob = launch {
+                        try {
+                            location.fixes(want).collect { onFix(it) }
+                        } catch (e: SecurityException) {
+                            Log.w(TAG, "no location permission", e)
+                        }
+                    }
+                }
+                maybeSend(nowMs)
                 refreshNotification(force = true)
+                delay(15_000)
             }
         }
         return START_NOT_STICKY
@@ -111,7 +123,12 @@ class CarService : Service() {
             )
         }
         if (!arrived && !routing && isOnline() && CarLogic.needsRoute(t.fix, t.routedAtMs, nowMs)) fetchRoute(f.lat, f.lon)
+        maybeSend(nowMs)
+        refreshNotification()
+    }
 
+    /** Messages the contact once, when the arrival gets within the chosen number of minutes. */
+    private fun maybeSend(nowMs: Long) {
         val s = AppSettings.get(this)
         val cur = CarTracker.state.value ?: return
         // Only once a real route is known (or offline for good), so the first guess does not fire too early.
@@ -119,7 +136,6 @@ class CarService : Service() {
         if (s.hasContact && etaKnown && cur.etaEpoch != null &&
             CarLogic.shouldNotify(cur.etaEpoch, nowMs / 1000, s.carNotifyMin, cur.sent != null || CarTracker.wasSent(this))
         ) sendNow()
-        refreshNotification()
     }
 
     private fun fetchRoute(lat: Double, lon: Double) {

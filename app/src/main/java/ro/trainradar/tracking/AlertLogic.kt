@@ -113,11 +113,13 @@ object AlertLogic {
         return out
     }
 
-    /** GPS interval: fast near stops, slow on long stretches when battery saver is on. */
+    /** GPS interval: fast near stops, slow on long stretches (and once arrived) when battery saver is on. */
     fun gpsIntervalMs(trip: TripState?, batterySaver: Boolean): Long {
         if (!batterySaver || trip == null) return 2_000
         val nearStop = (trip.nextStopDistM ?: 0.0) < 8_000 || trip.destDistM < 12_000
         return when {
+            // Arrived: only waiting for the automatic stop. Off the line: far from the track, nothing to time.
+            trip.phase == Phase.ARRIVED || trip.phase == Phase.OFF_ROUTE -> 15_000
             trip.phase != Phase.RUNNING -> 2_000
             nearStop -> 2_000
             else -> 15_000

@@ -24,6 +24,17 @@ fun mapStyleUrl(dark: Boolean) = if (dark) MAP_STYLE_DARK_URL else MAP_STYLE_URL
  */
 object OfflineMaps {
 
+    /** Routes kept besides the current one; older ones are deleted so the map cache does not grow forever. */
+    const val KEEP_ROUTES = 6
+
+    /** Which saved routes to delete: other versions, and all but the [keep] newest besides [current]. */
+    fun routesToDelete(saved: Map<String, Long>, current: String, keep: Int = KEEP_ROUTES): Set<String> {
+        val others = saved.filterKeys { it != current }
+        val stale = others.keys.filterNot { it.startsWith("v2-") }.toSet()
+        val newest = others.filterKeys { it !in stale }.entries.sortedByDescending { it.value }.take(keep).map { it.key }
+        return others.keys - newest.toSet()
+    }
+
     data class Progress(val doneRegions: Int, val totalRegions: Int, val failed: Boolean = false)
 
     fun downloadRoute(context: Context, train: TrainTimetable, onProgress: (Progress) -> Unit) {
@@ -68,20 +79,27 @@ object OfflineMaps {
 
         manager.listOfflineRegions(object : OfflineManager.ListOfflineRegionsCallback {
             override fun onList(offlineRegions: Array<OfflineRegion>?) {
-                val existing = offlineRegions.orEmpty().filter {
-                    runCatching { JSONObject(String(it.metadata)).optString("route") == key }.getOrDefault(false)
+                val all = offlineRegions.orEmpty().map { r ->
+                    val meta = runCatching { JSONObject(String(r.metadata)) }.getOrNull()
+                    Triple(r, meta?.optString("route").orEmpty(), meta?.optLong("at", 0L) ?: 0L)
                 }
+                val savedAt = HashMap<String, Long>()
+                for ((_, route, at) in all) savedAt[route] = maxOf(savedAt[route] ?: 0L, at)
+                val drop = routesToDelete(savedAt, key)
+                all.filter { it.second in drop }.forEach { it.first.delete(noopDelete) }
+                val existing = all.filter { it.second == key }.map { it.first }
                 if (existing.size >= boxes.size) {
                     onProgress(Progress(boxes.size, boxes.size))
                     return
                 }
                 existing.forEach { it.delete(noopDelete) }
                 var done = 0
+                val now = System.currentTimeMillis()
                 boxes.forEachIndexed { i, (style, b, zooms) ->
                     val def = OfflineTilePyramidRegionDefinition(
                         style, b, zooms.first.toDouble(), zooms.last.toDouble(), density,
                     )
-                    val meta = JSONObject().put("route", key).put("chunk", i).toString().toByteArray()
+                    val meta = JSONObject().put("route", key).put("chunk", i).put("at", now).toString().toByteArray()
                     manager.createOfflineRegion(def, meta, object : OfflineManager.CreateOfflineRegionCallback {
                         override fun onCreate(offlineRegion: OfflineRegion) {
                             offlineRegion.setObserver(object : OfflineRegion.OfflineRegionObserver {

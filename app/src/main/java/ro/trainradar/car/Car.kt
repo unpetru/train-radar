@@ -90,6 +90,22 @@ object CarLogic {
     fun arrived(lat: Double, lon: Double, dest: CarPlace): Boolean =
         TransitousParse.haversine(lat to lon, dest.lat to dest.lon) <= ARRIVED_M
 
+    const val GPS_FAST_MS = 3_000L
+    const val GPS_SLOW_MS = 10_000L
+
+    /**
+     * GPS every 3 s while it matters (no route yet, the last 5 km, or the message is due within 5 minutes),
+     * otherwise every 10 s: on a long drive that saves a good part of the battery.
+     */
+    fun gpsIntervalMs(t: CarTrip, nowSec: Long, notifyMin: Int): Long {
+        val eta = t.etaEpoch ?: return GPS_FAST_MS
+        val left = t.remainingM ?: return GPS_FAST_MS
+        if (t.fix == null || t.arrived || left < 5_000) return GPS_FAST_MS
+        val untilMessage = eta - nowSec - notifyMin * 60L
+        if (t.sent == null && untilMessage < 5 * 60) return GPS_FAST_MS
+        return GPS_SLOW_MS
+    }
+
     /** Ask for a new route: none yet (retry every 30 s), then every 5 minutes. */
     fun needsRoute(fix: RouteFix?, routedAtMs: Long, nowMs: Long): Boolean =
         nowMs - routedAtMs > if (fix == null) 30_000 else 5 * 60_000

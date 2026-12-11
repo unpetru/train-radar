@@ -93,6 +93,8 @@
     <string name="via_sms_desc">Aplicația trimite singură SMS-ul (cost SMS obișnuit, după abonament).</string>
     <string name="sms_permission_missing">Fără permisiunea de a trimite SMS: folosesc WhatsApp în schimb.</string>
     <string name="grant">Permite</string>
+    <string name="sms_restricted">Android blochează SMS-ul pentru aplicațiile instalate din fișier APK. În setările aplicației apasă ⋮ (dreapta sus) → Permite setări restricționate, apoi Permisiuni → SMS → Permite.</string>
+    <string name="open_app_settings">Deschide setările aplicației</string>
     <string name="set_train_auto">Tren: mesaj la plecarea din penultima stație</string>
     <string name="set_train_auto_desc">Cu timpul rămas până la sosire și ora estimată a sosirii.</string>
     <string name="set_car_min">Mașină: cu cât timp înainte de sosire trimit mesajul</string>

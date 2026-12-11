@@ -109,5 +109,7 @@ class AlertLogicTest {
         assertEquals(2_000L, AlertLogic.gpsIntervalMs(trip(), batterySaver = false))
         assertEquals(2_000L, AlertLogic.gpsIntervalMs(trip(nextStopDistM = 5_000.0), batterySaver = true))
         assertEquals(2_000L, AlertLogic.gpsIntervalMs(trip(phase = Phase.AT_STATION), batterySaver = true))
+        assertEquals(15_000L, AlertLogic.gpsIntervalMs(trip(phase = Phase.ARRIVED), batterySaver = true))
+        assertEquals(2_000L, AlertLogic.gpsIntervalMs(trip(phase = Phase.ARRIVED), batterySaver = false))
     }
 }

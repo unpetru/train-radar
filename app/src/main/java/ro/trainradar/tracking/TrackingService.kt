@@ -36,7 +36,9 @@ class TrackingService : Service() {
     private var started = false
     private var gpsJob: Job? = null
     private var gpsIntervalMs = 0L
-    private val memory = AlertMemory()
+    private var memory = AlertMemory()
+    /** Which trip [memory] belongs to: a new train or destination starts with a clean slate. */
+    private var memoryKey = ""
     private var lastNotifyMs = 0L
     private var lastNotifyKey = ""
     private var lastWidgetMs = 0L
@@ -137,6 +139,11 @@ class TrackingService : Service() {
     private fun onTrackingChanged(t: Tracking?) {
         if (t == null) return
         val now = System.currentTimeMillis()
+        val tripKey = "${t.train.number}|${t.serviceDate}|${t.destIndex}"
+        if (tripKey != memoryKey) {
+            memoryKey = tripKey
+            memory = AlertMemory()
+        }
 
         val s = Notifications.summarize(t, now)
         val key = s.title + s.text + (t.trip.alongM / 500).toInt()

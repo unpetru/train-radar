@@ -384,10 +384,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(needsPermission = false) }
         refreshSystemStatus()
         fallbackJob?.cancel()
-        if (CarTracker.isActive && !TripTracker.isActive) {
-            if (location) runCatching { CarService.start(getApplication()) }
-            return
-        }
+        // A car trip and a train can both be followed (driving to the station, say): start each one's service.
+        if (CarTracker.isActive && location) runCatching { CarService.start(getApplication()) }
+        if (!TripTracker.isActive) return
         if (location) {
             runCatching { TrackingService.start(getApplication()) }
         } else {

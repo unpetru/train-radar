@@ -156,13 +156,17 @@ class TripEngine(
      */
     fun stateFromClock(nowMs: Long): TripState {
         val now = nowServiceSec(nowMs)
-        val late = max(0.0, smoothDelay ?: 0.0)
-        val along = max(scheduledAlongAt(now - late), lastAlong ?: 0.0)
         return build(
             phase = if (now < pts.first().dep) Phase.BEFORE_DEPARTURE else Phase.WAITING_GPS,
-            along = along, offRoute = null, speed = null, delay = smoothDelay?.roundToInt(),
+            along = clockAlong(now), offRoute = null, speed = null, delay = smoothDelay?.roundToInt(),
             nowMs = nowMs, fix = null,
         )
+    }
+
+    /** Best guess without a usable fix: the schedule shifted by the last delay, never behind the last GPS position. */
+    private fun clockAlong(now: Double): Double {
+        val late = max(0.0, smoothDelay ?: 0.0)
+        return max(scheduledAlongAt(now - late), lastAlong ?: 0.0)
     }
 
     fun update(fix: Fix): TripState {
@@ -181,7 +185,7 @@ class TripEngine(
 
         if (proj.distM > OFF_ROUTE_M) {
             return build(
-                Phase.OFF_ROUTE, scheduledAlongAt(now), proj.distM, speedKmh, smoothDelay?.roundToInt(),
+                Phase.OFF_ROUTE, clockAlong(now), proj.distM, speedKmh, smoothDelay?.roundToInt(),
                 fix.timeMs, fix,
             )
         }

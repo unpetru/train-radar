@@ -81,6 +81,17 @@ class TripEngineTest {
         assertEquals(Phase.OFF_ROUTE, s.phase)
     }
 
+    @Test fun offRouteKeepsLastPositionAndDelay() {
+        val e = TripEngine(train(), date)
+        // 7 min late at 15 km, then a bad fix far off the line a minute later.
+        e.update(fixAt(15_000.0, 8 * 3600 + 22 * 60, 80f))
+        val s = e.update(Fix(45.1, 25.2, 0f, 10f, serviceEpochSec(date, 8 * 3600 + 23 * 60) * 1000))
+        assertEquals(Phase.OFF_ROUTE, s.phase)
+        // On time it would be at C (20 km); 7 min late it is still around 15-16 km, never behind 15 km.
+        assertTrue(s.alongM in 15_000.0..17_000.0)
+        assertEquals(7 * 60, s.delaySec!!)
+    }
+
     @Test fun arrivedAtDestination() {
         val e = TripEngine(train(), date, destIndex = 3)
         val s = e.update(fixAt(30_000.0, 8 * 3600 + 1980, 0f))

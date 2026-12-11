@@ -26,6 +26,10 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -108,7 +112,13 @@ private fun ContactSettings(s: UiState, vm: MainViewModel) {
             }
         }
     }
-    val smsPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { vm.refreshSystemStatus() }
+    // Apps installed from an APK file get SMS permission only after "Allow restricted settings":
+    // Android then answers "denied" at once, without showing any dialog.
+    var smsBlocked by remember { mutableStateOf(false) }
+    val smsPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        smsBlocked = !granted
+        vm.refreshSystemStatus()
+    }
 
     Text(stringResource(R.string.set_contact), style = MaterialTheme.typography.labelLarge)
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -142,6 +152,14 @@ private fun ContactSettings(s: UiState, vm: MainViewModel) {
             Text(stringResource(R.string.sms_permission_missing), Modifier.weight(1f),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             TextButton(onClick = { smsPerm.launch(Manifest.permission.SEND_SMS) }) { Text(stringResource(R.string.grant)) }
+        }
+        if (smsBlocked) {
+            Text(stringResource(R.string.sms_restricted), style = MaterialTheme.typography.bodySmall)
+            OutlinedButton(onClick = {
+                runCatching {
+                    ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")))
+                }
+            }) { Text(stringResource(R.string.open_app_settings)) }
         }
     }
 

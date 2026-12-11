@@ -64,6 +64,19 @@ class CarLogicTest {
         assertFalse(CarLogic.shouldNotify(now + 14 * 60, now, 15, true))
     }
 
+    @Test fun gpsSlowsDownOnlyFarFromArrival() {
+        val fix = RouteFix(0.0, 0.0, 100_000.0, 3_600, 1.2)
+        val far = CarTrip(dest, 0, fix = fix, remainingM = 80_000.0, etaEpoch = now + 3_000)
+        assertEquals(CarLogic.GPS_SLOW_MS, CarLogic.gpsIntervalMs(far, now, 15))
+        // No route yet, last 5 km, or the message due within 5 minutes: fast.
+        assertEquals(CarLogic.GPS_FAST_MS, CarLogic.gpsIntervalMs(far.copy(fix = null), now, 15))
+        assertEquals(CarLogic.GPS_FAST_MS, CarLogic.gpsIntervalMs(far.copy(remainingM = 4_000.0), now, 15))
+        assertEquals(CarLogic.GPS_FAST_MS, CarLogic.gpsIntervalMs(far.copy(etaEpoch = now + 18 * 60), now, 15))
+        // Message already sent: slow again until the last 5 km.
+        val sent = far.copy(etaEpoch = now + 18 * 60, sent = ro.trainradar.tracking.ContactMessenger.Result.SMS_SENT)
+        assertEquals(CarLogic.GPS_SLOW_MS, CarLogic.gpsIntervalMs(sent, now, 15))
+    }
+
     @Test fun arrivalAndRerouting() {
         assertTrue(CarLogic.arrived(46.7713, 23.5900, dest))
         assertFalse(CarLogic.arrived(46.78, 23.59, dest))

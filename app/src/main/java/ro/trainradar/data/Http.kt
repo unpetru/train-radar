@@ -23,7 +23,7 @@ object Http {
 
     suspend fun getString(url: String): String = withContext(Dispatchers.IO) {
         client.newCall(Request.Builder().url(url).build()).execute().use { r ->
-            if (!r.isSuccessful) throw IOException("HTTP ${r.code} pentru $url")
+            if (!r.isSuccessful) throw IOException("HTTP ${r.code} (${r.request.url.host})")
             r.body!!.string()
         }
     }
@@ -32,11 +32,12 @@ object Http {
     suspend fun download(url: String, target: File, onProgress: (Long, Long) -> Unit = { _, _ -> }) =
         withContext(Dispatchers.IO) {
             client.newCall(Request.Builder().url(url).build()).execute().use { r ->
-                if (!r.isSuccessful) throw IOException("HTTP ${r.code} pentru $url")
+                if (!r.isSuccessful) throw IOException("HTTP ${r.code} (${r.request.url.host})")
                 val body = r.body!!
                 val total = body.contentLength()
                 val tmp = File(target.parentFile, target.name + ".part")
-                tmp.outputStream().use { out ->
+                // A failed or cancelled download leaves no half file behind.
+                try { tmp.outputStream().use { out ->
                     body.byteStream().use { inp ->
                         val buf = ByteArray(64 * 1024)
                         var done = 0L
@@ -48,10 +49,13 @@ object Http {
                             onProgress(done, total)
                         }
                     }
+                } } catch (e: Throwable) {
+                    tmp.delete()
+                    throw e
                 }
                 if (!tmp.renameTo(target)) {
                     target.delete()
-                    if (!tmp.renameTo(target)) throw IOException("Nu pot salva ${target.name}")
+                    if (!tmp.renameTo(target)) throw IOException("Cannot save ${target.name}")
                 }
             }
         }
